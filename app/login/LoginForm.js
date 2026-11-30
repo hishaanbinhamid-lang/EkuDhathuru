@@ -1,50 +1,33 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { normalisePhone, errorMessage } from '@/lib/utils';
+import { toLoginEmail } from '@/lib/utils';
 
-export default function LoginForm({ next }) {
+export default function LoginForm({ next, registered }) {
   const router = useRouter();
-  const [step, setStep] = useState('phone');
-  const [phoneInput, setPhoneInput] = useState('');
-  const [phone, setPhone] = useState('');
-  const [code, setCode] = useState('');
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [info, setInfo] = useState('');
 
-  async function sendCode(e) {
-    e?.preventDefault();
-    setError('');
-    setInfo('');
-    const p = normalisePhone(phoneInput);
-    if (!p) {
-      setError('Please enter a valid 7-digit Maldives number (e.g. 7771234).');
-      return;
-    }
-    setLoading(true);
-    const { error } = await createClient().auth.signInWithOtp({ phone: p });
-    setLoading(false);
-    if (error) {
-      setError(errorMessage(error));
-      return;
-    }
-    setPhone(p);
-    setStep('code');
-    setInfo('We sent a 6-digit code to ' + p + '.');
-  }
-
-  async function verify(e) {
+  async function login(e) {
     e.preventDefault();
     setError('');
+    const email = toLoginEmail(identifier);
+    if (!email) {
+      setError('Please enter your 7-digit phone number (e.g. 7771234).');
+      return;
+    }
     setLoading(true);
     const supabase = createClient();
-    const { data, error } = await supabase.auth.verifyOtp({ phone, token: code.trim(), type: 'sms' });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
       setLoading(false);
-      setError('That code is not correct or has expired. Please try again.');
+      setError('Phone number or password is not correct.');
       return;
     }
     const { data: profile } = await supabase.from('profiles').select('full_name, address').eq('id', data.user.id).single();
@@ -60,70 +43,65 @@ export default function LoginForm({ next }) {
   return (
     <div className="card p-6 sm:p-8">
       <h1 className="text-2xl">Log in</h1>
-      <p className="muted mt-1 text-sm">Use your phone number. No password needed.</p>
+      <p className="muted mt-1 text-sm">Use the phone number and password you registered with.</p>
 
+      {registered && (
+        <div className="alert-success mt-5">
+          Account created! You can log in now. You'll be able to request seats once your account is approved.
+        </div>
+      )}
       {error && <div className="alert-error mt-5">{error}</div>}
-      {info && !error && <div className="alert-info mt-5">{info}</div>}
 
-      {step === 'phone' ? (
-        <form onSubmit={sendCode} className="mt-6 space-y-4">
-          <div>
-            <label className="label" htmlFor="phone">
-              Phone number
-            </label>
-            <div className="flex">
-              <span className="inline-flex items-center rounded-l-xl border border-r-0 border-slate-300 bg-slate-100 px-3 text-sm font-medium text-slate-600 dark:border-navy-600 dark:bg-navy-800 dark:text-slate-300">
-                +960
-              </span>
-              <input
-                id="phone"
-                className="input !rounded-l-none"
-                type="tel"
-                inputMode="numeric"
-                autoComplete="tel-national"
-                placeholder="7771234"
-                value={phoneInput}
-                onChange={(e) => setPhoneInput(e.target.value)}
-                required
-              />
-            </div>
-          </div>
-          <button className="btn-primary w-full py-3" disabled={loading}>
-            {loading ? 'Sending…' : 'Send code'}
-          </button>
-        </form>
-      ) : (
-        <form onSubmit={verify} className="mt-6 space-y-4">
-          <div>
-            <label className="label" htmlFor="code">
-              6-digit code
-            </label>
+      <form onSubmit={login} className="mt-6 space-y-4">
+        <div>
+          <label className="label" htmlFor="identifier">Phone number <span className="muted font-normal">(admin: email)</span></label>
+          <input
+            id="identifier"
+            className="input"
+            type="text"
+            inputMode="tel"
+            autoComplete="username"
+            placeholder="7771234"
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+            required
+          />
+        </div>
+        <div>
+          <label className="label" htmlFor="password">Password</label>
+          <div className="relative">
             <input
-              id="code"
-              className="input text-center text-2xl tracking-[0.5em]"
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              placeholder="••••••"
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+              id="password"
+              className="input pr-16"
+              type={show ? 'text' : 'password'}
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               required
             />
-          </div>
-          <button className="btn-primary w-full py-3" disabled={loading || code.length < 6}>
-            {loading ? 'Checking…' : 'Verify and log in'}
-          </button>
-          <div className="flex justify-between text-sm">
-            <button type="button" className="text-navy-600 hover:underline dark:text-sea-400" onClick={() => setStep('phone')}>
-              Change number
-            </button>
-            <button type="button" className="text-navy-600 hover:underline dark:text-sea-400" onClick={sendCode} disabled={loading}>
-              Resend code
+            <button
+              type="button"
+              onClick={() => setShow(!show)}
+              className="absolute inset-y-0 right-3 text-xs font-semibold text-navy-600 dark:text-sea-400"
+            >
+              {show ? 'Hide' : 'Show'}
             </button>
           </div>
-        </form>
-      )}
+        </div>
+        <button className="btn-primary w-full py-3" disabled={loading}>
+          {loading ? 'Logging in…' : 'Log in'}
+        </button>
+      </form>
+
+      <div className="mt-6 space-y-2 text-center text-sm">
+        <p>
+          New here?{' '}
+          <Link href="/register" className="font-semibold text-navy-700 hover:underline dark:text-sea-400">
+            Create an account
+          </Link>
+        </p>
+        <p className="muted">Forgot your password? Contact us and we'll set a new one for you.</p>
+      </div>
     </div>
   );
 }

@@ -7,7 +7,7 @@ export default function LoginPage({ searchParams }) {
   return (
     <div className="container-page flex justify-center py-12">
       <div className="w-full max-w-md">
-        <LoginForm next={next} />
+        <LoginForm next={next} registered={searchParams?.registered === '1'} />
       </div>
     </div>
   );
