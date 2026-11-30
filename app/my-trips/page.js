@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getSession } from '@/lib/supabase/server';
 import StatusBadge from '@/components/StatusBadge';
 import PageTitle from '@/components/PageTitle';
+import ApprovalNotice from '@/components/ApprovalNotice';
 import { destName, formatDate, formatDateTime, formatMVR, TIME_LABELS } from '@/lib/utils';
 
 export const metadata = { title: 'My Trips — Eku Dhathuru' };
@@ -11,8 +12,8 @@ const ACTION = {
   slip_rejected: 'Upload a new slip',
 };
 
-export default async function MyTripsPage() {
-  const { supabase, user } = await getSession();
+export default async function MyTripsPage({ searchParams }) {
+  const { supabase, user, profile } = await getSession();
   await supabase.rpc('expire_overdue');
 
   const { data: requests } = await supabase
@@ -20,17 +21,32 @@ export default async function MyTripsPage() {
     .select('*, islands(name), trips(destination, departure_at, price_per_seat, status)')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false });
+  const approved = profile?.status === 'approved';
+  let contact = null;
+  if (!approved) {
+    const { data: s } = await supabase.from('settings').select('contact_number').single();
+    contact = s?.contact_number;
+  }
 
   return (
     <div className="container-page py-10">
       <PageTitle title="My Trips" subtitle="All your seat requests and their status.">
-        <Link href="/request" className="btn-primary">+ New request</Link>
+        {approved && <Link href="/request" className="btn-primary">+ New request</Link>}
       </PageTitle>
+
+      {searchParams?.welcome === '1' && (
+        <div className="alert-success mb-4">Welcome, {profile?.full_name}! Your account has been created.</div>
+      )}
+      {!approved && (
+        <div className="mb-6">
+          <ApprovalNotice status={profile?.status} contact={contact} />
+        </div>
+      )}
 
       {!requests || requests.length === 0 ? (
         <div className="card text-center">
           <p className="muted">You have no requests yet.</p>
-          <Link href="/request" className="btn-primary mt-4">Request a seat</Link>
+          {approved && <Link href="/request" className="btn-primary mt-4">Request a seat</Link>}
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
