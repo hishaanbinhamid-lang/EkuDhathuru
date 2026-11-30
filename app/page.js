@@ -39,8 +39,8 @@ export default async function HomePage() {
             <Link href="/request" className="btn bg-sea-500 px-6 py-3 text-base text-navy-950 hover:bg-sea-400">
               Request a seat
             </Link>
-            <Link href="/how-it-works" className="btn border border-white/30 px-6 py-3 text-base text-white hover:bg-white/10">
-              How it works
+            <Link href="/register" className="btn border border-white/30 px-6 py-3 text-base text-white hover:bg-white/10">
+              Create account
             </Link>
           </div>
         </div>
