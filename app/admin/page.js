@@ -16,7 +16,8 @@ export default async function AdminDashboard() {
   await supabase.rpc('expire_overdue');
   const nowIso = new Date().toISOString();
 
-  const [waiting, paymentDue, slips, refunds, travelers] = await Promise.all([
+  const [pendingAccounts, waiting, paymentDue, slips, refunds, travelers] = await Promise.all([
+    count(supabase, 'profiles', (q) => q.eq('status', 'pending')),
     count(supabase, 'trip_requests', (q) => q.eq('status', 'waiting')),
     count(supabase, 'trip_requests', (q) => q.in('status', ['payment_due', 'slip_rejected'])),
     count(supabase, 'payments', (q) => q.eq('status', 'pending')),
@@ -33,12 +34,13 @@ export default async function AdminDashboard() {
     .limit(6);
 
   const cards = [
+    { label: 'Accounts to approve', value: pendingAccounts, href: '/admin/travelers?tab=pending', highlight: pendingAccounts > 0 },
     { label: 'Waiting requests', value: waiting, href: '/admin/demand' },
     { label: 'Payment due', value: paymentDue, href: '/admin/trips' },
     { label: 'Slips to check', value: slips, href: '/admin/payments', highlight: slips > 0 },
     { label: 'Refunds due', value: refunds, href: '/admin/refunds', highlight: refunds > 0 },
     { label: 'Upcoming trips', value: upcoming?.length || 0, href: '/admin/trips' },
-    { label: 'Travelers', value: travelers, href: '/admin/travelers' },
+    { label: 'Travelers', value: travelers, href: '/admin/travelers?tab=all' },
   ];
 
   return (
@@ -47,7 +49,7 @@ export default async function AdminDashboard() {
         <Link href="/admin/trips/new" className="btn-primary">+ Arrange trip</Link>
       </PageTitle>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7">
         {cards.map((c) => (
           <Link
             key={c.label}
