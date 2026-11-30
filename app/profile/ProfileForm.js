@@ -46,7 +46,7 @@ export default function ProfileForm({ profile, setup, next }) {
       <div>
         <h1 className="text-2xl">{setup ? 'Welcome! Tell us about you' : 'Your profile'}</h1>
         <p className="muted mt-1 text-sm">
-          {setup ? 'We need these details for the vessel passenger list.' : 'Logged in as ' + (profile?.phone ? '+' + profile.phone : '')}
+          {setup ? 'We need these details for the vessel passenger list.' : 'Logged in as ' + (profile?.email || (profile?.phone ? '+' + profile.phone : ''))}
         </p>
       </div>
       {error && <div className="alert-error">{error}</div>}
