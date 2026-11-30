@@ -29,7 +29,9 @@ export default async function HowItWorksPage() {
     },
     { q: 'What if the trip is cancelled?', a: 'If we cancel a trip (for example due to bad weather), everyone who paid gets a full refund.' },
     { q: 'What if not enough people request?', a: 'We will decide whether the trip can still go ahead. If not, your request will show as expired and you pay nothing.' },
-    { q: 'Will I get an SMS?', a: 'Updates are shown on the site. Please check your My Trips page for the latest status.' },
+    { q: 'Why do I need to wait for approval?', a: 'We check new accounts so only real travelers can book seats. Approval is usually quick.' },
+    { q: 'I forgot my password', a: 'Contact us and we will set a new password for you.' },
+    { q: 'Will I get an SMS?', a: 'No. Updates are shown on the site. Please check your My Trips page for the latest status.' },
   ];
 
   return (
@@ -38,7 +40,8 @@ export default async function HowItWorksPage() {
         <h1 className="text-3xl">How it works</h1>
         <ol className="mt-6 space-y-3">
           {[
-            'Log in with your phone number and request a seat.',
+            'Create an account with your phone number and a password. We approve new accounts.',
+            'Once approved, log in and request a seat.',
             'When enough people want to go on the same day, we book a local vessel.',
             'You see the trip details and the amount to pay on your My Trips page.',
             'Pay by BML transfer and upload the slip.',
