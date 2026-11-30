@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/supabase/server';
 import RequestForm from './RequestForm';
+import ApprovalNotice from '@/components/ApprovalNotice';
 
 export const metadata = { title: 'Request a seat — Eku Dhathuru' };
 
@@ -8,6 +9,18 @@ export default async function RequestPage({ searchParams }) {
   const { supabase, user, profile } = await getSession();
   if (!user) redirect('/login?next=/request');
   if (!profile?.full_name || !profile?.address) redirect('/profile?setup=1&next=/request');
+
+  if (profile.status !== 'approved') {
+    const { data: s } = await supabase.from('settings').select('contact_number').single();
+    return (
+      <div className="container-page py-10">
+        <div className="mx-auto max-w-2xl space-y-4">
+          <h1 className="text-2xl sm:text-3xl">Request a seat</h1>
+          <ApprovalNotice status={profile.status} contact={s?.contact_number} />
+        </div>
+      </div>
+    );
+  }
 
   const { data: islands } = await supabase
     .from('islands')
