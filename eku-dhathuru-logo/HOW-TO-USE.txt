@@ -1,0 +1,17 @@
+Eku Dhathuru - logo & favicon
+
+Put all these files in your site's main folder (next to index.html),
+or in /public if your site uses Next.js.
+
+Paste these lines inside <head> in your HTML:
+
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+Logo in your header:
+<img src="/logo.svg" alt="Eku Dhathuru" height="48">
+(use logo-white.svg on dark backgrounds)
+
+Colours: teal #14A3A8, deep blue #0B4F6C, sun #FFC857, coral #FF7A59, ink #0B3C50
+Font: Poppins Bold

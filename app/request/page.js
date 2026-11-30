@@ -1,0 +1,34 @@
+import { redirect } from 'next/navigation';
+import { getSession } from '@/lib/supabase/server';
+import RequestForm from './RequestForm';
+
+export const metadata = { title: 'Request a seat — Eku Dhathuru' };
+
+export default async function RequestPage({ searchParams }) {
+  const { supabase, user, profile } = await getSession();
+  if (!user) redirect('/login?next=/request');
+  if (!profile?.full_name || !profile?.address) redirect('/profile?setup=1&next=/request');
+
+  const { data: islands } = await supabase
+    .from('islands')
+    .select('id, name, atoll, type, sort_order')
+    .eq('active', true)
+    .order('sort_order')
+    .order('name');
+
+  const initial = {
+    island: typeof searchParams?.island === 'string' ? searchParams.island : '',
+    other: typeof searchParams?.other === 'string' ? searchParams.other : '',
+    date: typeof searchParams?.date === 'string' ? searchParams.date : '',
+  };
+
+  return (
+    <div className="container-page py-10">
+      <div className="mx-auto max-w-2xl">
+        <h1 className="text-2xl sm:text-3xl">Request a seat</h1>
+        <p className="muted mt-1">We'll arrange a vessel when enough people want to travel on the same day.</p>
+        <RequestForm islands={islands || []} userId={user.id} initial={initial} />
+      </div>
+    </div>
+  );
+}

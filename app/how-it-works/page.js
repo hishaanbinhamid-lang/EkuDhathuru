@@ -1,0 +1,75 @@
+import Link from 'next/link';
+import { createClient } from '@/lib/supabase/server';
+
+export const metadata = { title: 'How it works — Eku Dhathuru' };
+
+export default async function HowItWorksPage() {
+  const { data: s } = await createClient().from('settings').select('*').single();
+  const cutoff = s?.refund_cutoff_hours ?? 24;
+  const deadline = s?.payment_deadline_hours ?? 2;
+
+  const faqs = [
+    {
+      q: 'Where do trips start from?',
+      a: 'All trips start from Hdh. Nellaidhoo. You choose the destination: Kulhudhuffushi or any island in Haa Alifu, Haa Dhaalu or Shaviyani. If your island is not listed, choose "Other" and type it.',
+    },
+    {
+      q: 'How is the price decided?',
+      a: 'We hire a local vessel and the cost is shared equally between everyone on the trip. The price per seat is shown when the trip is arranged, and it will not go up after that.',
+    },
+    { q: 'Do children pay?', a: 'Infants under 1 year travel free. Everyone aged 1 year and over pays the normal seat price.' },
+    {
+      q: 'How do I pay?',
+      a: `Transfer the amount by BML to the account shown on your trip page, then upload a photo or PDF of the slip. Please pay at least ${deadline} hours before departure, or the seat will be released.`,
+    },
+    { q: 'When is my seat confirmed?', a: 'As soon as we check your slip. You will see "Seat confirmed" on your My Trips page.' },
+    {
+      q: 'Can I cancel?',
+      a: `Yes. If you haven't paid, you can cancel anytime. If you have paid, you get a full refund when you cancel at least ${cutoff} hours before departure. After that, no refund is given.`,
+    },
+    { q: 'What if the trip is cancelled?', a: 'If we cancel a trip (for example due to bad weather), everyone who paid gets a full refund.' },
+    { q: 'What if not enough people request?', a: 'We will decide whether the trip can still go ahead. If not, your request will show as expired and you pay nothing.' },
+    { q: 'Will I get an SMS?', a: 'Updates are shown on the site. Please check your My Trips page for the latest status.' },
+  ];
+
+  return (
+    <div className="container-page py-10">
+      <div className="mx-auto max-w-3xl">
+        <h1 className="text-3xl">How it works</h1>
+        <ol className="mt-6 space-y-3">
+          {[
+            'Log in with your phone number and request a seat.',
+            'When enough people want to go on the same day, we book a local vessel.',
+            'You see the trip details and the amount to pay on your My Trips page.',
+            'Pay by BML transfer and upload the slip.',
+            'We check the slip and confirm your seat. Travel together!',
+          ].map((step, i) => (
+            <li key={i} className="card flex items-center gap-4 !p-4">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy-800 font-bold text-white dark:bg-sea-500 dark:text-navy-950">
+                {i + 1}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+
+        <h2 className="mt-12 text-2xl">Questions</h2>
+        <div className="mt-4 space-y-3">
+          {faqs.map((f) => (
+            <details key={f.q} className="card group !p-0">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold">
+                {f.q}
+                <span className="text-xl transition group-open:rotate-45">+</span>
+              </summary>
+              <p className="muted px-5 pb-5 text-sm">{f.a}</p>
+            </details>
+          ))}
+        </div>
+
+        <div className="mt-10 text-center">
+          <Link href="/request" className="btn-primary px-8 py-3 text-base">Request a seat</Link>
+        </div>
+      </div>
+    </div>
+  );
+}

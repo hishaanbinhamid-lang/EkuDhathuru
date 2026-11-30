@@ -1,0 +1,84 @@
+import Link from 'next/link';
+import { createClient } from '@/lib/supabase/server';
+import PageTitle from '@/components/PageTitle';
+import { destName, formatDate, TIME_LABELS } from '@/lib/utils';
+
+export default async function DemandPage() {
+  const supabase = createClient();
+  await supabase.rpc('expire_overdue');
+
+  const { data: requests } = await supabase
+    .from('trip_requests')
+    .select('*, islands(name), profiles(full_name, contact_number, address)')
+    .eq('status', 'waiting')
+    .order('travel_date')
+    .order('created_at');
+
+  const groups = {};
+  (requests || []).forEach((r) => {
+    const dest = destName(r);
+    const key = r.travel_date + '|' + dest.toLowerCase();
+    if (!groups[key]) groups[key] = { dest, date: r.travel_date, islandId: r.island_id, items: [], seats: 0, infants: 0 };
+    groups[key].items.push(r);
+    groups[key].seats += r.seats;
+    groups[key].infants += r.infants;
+  });
+  const list = Object.values(groups).sort((a, b) => a.date.localeCompare(b.date) || b.seats - a.seats);
+
+  return (
+    <div>
+      <PageTitle title="Demand board" subtitle="Waiting requests grouped by destination and date." />
+      {list.length === 0 ? (
+        <div className="card"><p className="muted">No waiting requests.</p></div>
+      ) : (
+        <div className="space-y-5">
+          {list.map((g) => {
+            const params = new URLSearchParams({ dest: g.dest, date: g.date });
+            if (g.islandId) params.set('island', String(g.islandId));
+            const timeCounts = {};
+            g.items.forEach((r) => (timeCounts[r.preferred_time] = (timeCounts[r.preferred_time] || 0) + r.seats));
+            return (
+              <div key={g.dest + g.date} className="card">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-xl">{g.dest}</h2>
+                    <p className="muted text-sm">{formatDate(g.date)}</p>
+                    <p className="mt-1 text-xs muted">
+                      {Object.entries(timeCounts).map(([k, v]) => `${TIME_LABELS[k]}: ${v}`).join(' · ')}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="text-right">
+                      <p className="text-3xl font-extrabold text-navy-800 dark:text-white">{g.seats}</p>
+                      <p className="muted text-xs">seats{g.infants ? ` + ${g.infants} infants` : ''} · {g.items.length} requests</p>
+                    </div>
+                    <Link href={'/admin/trips/new?' + params.toString()} className="btn-primary">Arrange trip</Link>
+                  </div>
+                </div>
+                <div className="table-wrap mt-4">
+                  <table className="table">
+                    <thead>
+                      <tr><th>Name</th><th>Contact</th><th>Seats</th><th>Time</th><th>Type</th><th>Note</th></tr>
+                    </thead>
+                    <tbody>
+                      {g.items.map((r) => (
+                        <tr key={r.id}>
+                          <td className="font-medium">{r.profiles?.full_name || '—'}<div className="muted text-xs">{r.booking_code}</div></td>
+                          <td><a href={'tel:' + r.profiles?.contact_number} className="hover:underline">{r.profiles?.contact_number}</a></td>
+                          <td>{r.seats}{r.infants ? ` +${r.infants}👶` : ''}</td>
+                          <td>{TIME_LABELS[r.preferred_time]}</td>
+                          <td>{r.trip_type === 'return' ? `Return ${formatDate(r.return_date)}` : 'One-way'}</td>
+                          <td className="max-w-xs text-xs">{r.note || ''}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

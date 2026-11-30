@@ -1,0 +1,5 @@
+# Rename this file to  .env.local  (exactly, with the dot at the start)
+# These are the keys for your Supabase project "eku-dhathuru".
+# The anon key is a public key (it is safe in the browser).
+NEXT_PUBLIC_SUPABASE_URL=https://mcgffdlocwnmgiqccamb.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1jZ2ZmZGxvY3dubWdpcWNjYW1iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMTU4MDAsImV4cCI6MjExMTU5MTgwMH0.CkQoOp6aD-R5EohOtpYFfw9fIt5HeEH9k9Cns1ylHzc
