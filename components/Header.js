@@ -67,9 +67,14 @@ export default function Header({ loggedIn, isAdmin, name }) {
                 </button>
               </div>
             ) : (
-              <Link href="/login" className="btn-primary !py-2">
-                Log in
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link href="/register" className="btn-secondary !py-2">
+                  Register
+                </Link>
+                <Link href="/login" className="btn-primary !py-2">
+                  Log in
+                </Link>
+              </div>
             )}
           </div>
           <button
@@ -112,9 +117,14 @@ export default function Header({ loggedIn, isAdmin, name }) {
                   </button>
                 </div>
               ) : (
-                <Link href="/login" onClick={() => setOpen(false)} className="btn-primary w-full">
-                  Log in
-                </Link>
+                <div className="flex gap-2">
+                  <Link href="/register" onClick={() => setOpen(false)} className="btn-secondary flex-1">
+                    Register
+                  </Link>
+                  <Link href="/login" onClick={() => setOpen(false)} className="btn-primary flex-1">
+                    Log in
+                  </Link>
+                </div>
               )}
             </div>
           </nav>
