@@ -1,12 +1,16 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import PageTitle from '@/components/PageTitle';
+import MessageButton from '@/components/MessageButton';
+import CancelRequests from '@/components/CancelRequests';
+import { ctxFromRequest } from '@/lib/messages';
 import { destName, formatDate, TIME_LABELS } from '@/lib/utils';
 
 export default async function DemandPage() {
   const supabase = createClient();
   await supabase.rpc('expire_overdue');
 
+  const { data: settings } = await supabase.from('settings').select('*').single();
   const { data: requests } = await supabase
     .from('trip_requests')
     .select('*, islands(name), profiles(full_name, contact_number, address)')
@@ -52,13 +56,16 @@ export default async function DemandPage() {
                       <p className="text-3xl font-extrabold text-navy-800 dark:text-white">{g.seats}</p>
                       <p className="muted text-xs">seats{g.infants ? ` + ${g.infants} infants` : ''} · {g.items.length} requests</p>
                     </div>
-                    <Link href={'/admin/trips/new?' + params.toString()} className="btn-primary">Arrange trip</Link>
+                    <div className="flex flex-col items-end gap-2">
+                      <Link href={'/admin/trips/new?' + params.toString()} className="btn-primary">Arrange trip</Link>
+                      <CancelRequests ids={g.items.map((r) => r.id)} label="Cancel all" small />
+                    </div>
                   </div>
                 </div>
                 <div className="table-wrap mt-4">
                   <table className="table">
                     <thead>
-                      <tr><th>Name</th><th>Contact</th><th>Seats</th><th>Time</th><th>Type</th><th>Note</th></tr>
+                      <tr><th>Name</th><th>Contact</th><th>Seats</th><th>Time</th><th>Type</th><th>Note</th><th></th></tr>
                     </thead>
                     <tbody>
                       {g.items.map((r) => (
@@ -69,6 +76,12 @@ export default async function DemandPage() {
                           <td>{TIME_LABELS[r.preferred_time]}</td>
                           <td>{r.trip_type === 'return' ? `Return ${formatDate(r.return_date)}` : 'One-way'}</td>
                           <td className="max-w-xs text-xs">{r.note || ''}</td>
+                          <td>
+                            <div className="flex flex-col items-start gap-1.5">
+                              <MessageButton ctx={ctxFromRequest(r, settings)} />
+                              <CancelRequests ids={[r.id]} small />
+                            </div>
+                          </td>
                         </tr>
                       ))}
                     </tbody>

@@ -4,6 +4,9 @@ import { createClient } from '@/lib/supabase/server';
 import StatusBadge from '@/components/StatusBadge';
 import TripActions from './TripActions';
 import RemoveButton from './RemoveButton';
+import MessageButton from '@/components/MessageButton';
+import ShareButton from '@/components/ShareButton';
+import { ctxFromRequest } from '@/lib/messages';
 import { destName, formatDate, formatDateTime, formatMVR, ACTIVE_SEAT_STATUSES, TIME_LABELS } from '@/lib/utils';
 
 export default async function AdminTripPage({ params }) {
@@ -12,10 +15,12 @@ export default async function AdminTripPage({ params }) {
 
   const { data: t } = await supabase
     .from('trips')
-    .select('*, trip_requests(*, profiles(full_name, address, contact_number, phone))')
+    .select('*, trip_requests(*, profiles(full_name, address, contact_number, phone), payments(status, reject_reason, created_at), refunds(amount, status))')
     .eq('id', params.id)
     .single();
   if (!t) notFound();
+  const { data: settings } = await supabase.from('settings').select('*').single();
+  const msg = (r) => ctxFromRequest({ ...r, trips: t }, settings);
 
   const reqs = (t.trip_requests || []).sort((a, b) => a.created_at.localeCompare(b.created_at));
   const active = reqs.filter((r) => ACTIVE_SEAT_STATUSES.includes(r.status) || r.status === 'completed');
@@ -55,7 +60,14 @@ export default async function AdminTripPage({ params }) {
             {t.return_at && <p className="muted text-sm">Return: {formatDateTime(t.return_at)}</p>}
             <p className="muted text-sm">Vessel: {t.vessel_name}{t.vessel_contact ? ' · ' + t.vessel_contact : ''}</p>
           </div>
-          <StatusBadge status={t.status} className="text-sm" />
+          <div className="no-print flex flex-col items-end gap-2">
+            <StatusBadge status={t.status} className="text-sm" />
+            <ShareButton
+              path={'/trips/' + t.id}
+              title={'Trip to ' + t.destination}
+              text={`Boat from Nellaidhoo to ${t.destination} on ${formatDateTime(t.departure_at)}. Join on Eku Dhathuru:`}
+            />
+          </div>
         </div>
         {t.cancel_reason && <div className="alert-error mt-4">Cancelled: {t.cancel_reason}</div>}
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -98,9 +110,12 @@ export default async function AdminTripPage({ params }) {
                   <td>{formatMVR(r.seats * t.price_per_seat)}</td>
                   <td><StatusBadge status={r.status} /></td>
                   <td className="no-print">
-                    {['payment_due', 'slip_rejected'].includes(r.status) && t.status === 'open' && (
-                      <RemoveButton requestId={r.id} />
-                    )}
+                    <div className="flex flex-col items-start gap-1.5">
+                      <MessageButton ctx={msg(r)} />
+                      {['payment_due', 'slip_rejected'].includes(r.status) && t.status === 'open' && (
+                        <RemoveButton requestId={r.id} />
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -114,7 +129,7 @@ export default async function AdminTripPage({ params }) {
           <h2 className="mb-3 text-xl">Cancelled / expired / refunds</h2>
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Name</th><th>Contact</th><th>Seats</th><th>Status</th></tr></thead>
+              <thead><tr><th>Name</th><th>Contact</th><th>Seats</th><th>Status</th><th></th></tr></thead>
               <tbody>
                 {others.map((r) => (
                   <tr key={r.id}>
@@ -122,6 +137,7 @@ export default async function AdminTripPage({ params }) {
                     <td>{r.profiles?.contact_number}</td>
                     <td>{r.seats}</td>
                     <td><StatusBadge status={r.status} /></td>
+                    <td><MessageButton ctx={msg(r)} /></td>
                   </tr>
                 ))}
               </tbody>

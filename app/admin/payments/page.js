@@ -3,17 +3,21 @@ import { createClient } from '@/lib/supabase/server';
 import PageTitle from '@/components/PageTitle';
 import StatusBadge from '@/components/StatusBadge';
 import ReviewButtons from './ReviewButtons';
+import MessageButton from '@/components/MessageButton';
+import { messageCtx } from '@/lib/messages';
 import { formatDateTime, formatMVR } from '@/lib/utils';
 
-const SELECT = '*, trip_requests(id, booking_code, seats, status, profiles(full_name, contact_number), trips(id, destination, departure_at, price_per_seat))';
+const SELECT = '*, trip_requests(id, booking_code, seats, status, destination_other, trip_id, cancel_reason, profiles(full_name, contact_number), trips(id, destination, departure_at, price_per_seat, payment_deadline, meeting_point, vessel_name, status, cancel_reason))';
 
 export default async function PaymentsPage() {
   const supabase = createClient();
 
-  const [{ data: pending }, { data: recent }] = await Promise.all([
+  const [{ data: pending }, { data: recent }, { data: settings }] = await Promise.all([
     supabase.from('payments').select(SELECT).eq('status', 'pending').order('created_at'),
     supabase.from('payments').select(SELECT).neq('status', 'pending').order('reviewed_at', { ascending: false, nullsFirst: false }).limit(20),
+    supabase.from('settings').select('*').single(),
   ]);
+  const msg = (p) => messageCtx({ request: p.trip_requests, settings, payment: p });
 
   const paths = [...(pending || []), ...(recent || [])].map((p) => p.slip_path);
   const urls = {};
@@ -63,7 +67,10 @@ export default async function PaymentsPage() {
                 ) : (
                   <p className="alert-error">Slip file could not be loaded.</p>
                 )}
-                <p className="muted text-xs">Uploaded {formatDateTime(p.created_at)}</p>
+                <div className="flex items-center justify-between">
+                  <p className="muted text-xs">Uploaded {formatDateTime(p.created_at)}</p>
+                  <MessageButton ctx={msg(p)} status="slip_uploaded" />
+                </div>
                 <ReviewButtons paymentId={p.id} />
               </div>
             );
@@ -74,9 +81,9 @@ export default async function PaymentsPage() {
       <h2 className="mt-10 text-xl">Recently reviewed</h2>
       <div className="table-wrap mt-3">
         <table className="table">
-          <thead><tr><th>Traveler</th><th>Trip</th><th>Amount</th><th>Status</th><th>Reviewed</th><th>Slip</th></tr></thead>
+          <thead><tr><th>Traveler</th><th>Trip</th><th>Amount</th><th>Status</th><th>Reviewed</th><th>Slip</th><th></th></tr></thead>
           <tbody>
-            {(recent || []).length === 0 && <tr><td colSpan={6} className="muted">Nothing yet.</td></tr>}
+            {(recent || []).length === 0 && <tr><td colSpan={7} className="muted">Nothing yet.</td></tr>}
             {(recent || []).map((p) => (
               <tr key={p.id}>
                 <td>{p.trip_requests?.profiles?.full_name}<div className="muted text-xs">{p.trip_requests?.booking_code}</div></td>
@@ -85,6 +92,7 @@ export default async function PaymentsPage() {
                 <td><StatusBadge status={p.status} />{p.reject_reason && <div className="muted text-xs">{p.reject_reason}</div>}</td>
                 <td className="whitespace-nowrap">{formatDateTime(p.reviewed_at)}</td>
                 <td>{urls[p.slip_path] && <a href={urls[p.slip_path]} target="_blank" rel="noreferrer" className="text-navy-600 hover:underline dark:text-sea-400">View</a>}</td>
+                <td><MessageButton ctx={msg(p)} status={p.status === 'approved' ? 'confirmed' : p.status === 'rejected' ? 'slip_rejected' : undefined} /></td>
               </tr>
             ))}
           </tbody>

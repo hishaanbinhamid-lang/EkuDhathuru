@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server';
 import PageTitle from '@/components/PageTitle';
 import StatusBadge from '@/components/StatusBadge';
 import TravelerActions from './TravelerActions';
+import MessageButton from '@/components/MessageButton';
+import { messageCtx } from '@/lib/messages';
 import { formatDateTime } from '@/lib/utils';
 
 const TABS = [
@@ -32,7 +34,7 @@ export default async function TravelersPage({ searchParams }) {
     const safe = q.replace(/[,%()]/g, ' ');
     query = query.or(`full_name.ilike.%${safe}%,phone.ilike.%${safe}%,contact_number.ilike.%${safe}%,address.ilike.%${safe}%`);
   }
-  const { data: people } = await query;
+  const [{ data: people }, { data: settings }] = await Promise.all([query, supabase.from('settings').select('*').single()]);
 
   return (
     <div>
@@ -90,7 +92,18 @@ export default async function TravelersPage({ searchParams }) {
                 <td>{(p.trip_requests || []).length}</td>
                 <td className="whitespace-nowrap">{formatDateTime(p.created_at)}</td>
                 <td><StatusBadge status={'account_' + p.status} /></td>
-                <td>{p.role !== 'admin' && <TravelerActions id={p.id} status={p.status} name={p.full_name} />}</td>
+                <td>
+                  {p.role !== 'admin' && (
+                    <div className="flex flex-col items-start gap-2">
+                      <TravelerActions id={p.id} status={p.status} name={p.full_name} />
+                      <MessageButton
+                        ctx={messageCtx({ profile: p, settings })}
+                        status={'account_' + p.status}
+                        statuses={['account_pending', 'account_approved', 'account_rejected']}
+                      />
+                    </div>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

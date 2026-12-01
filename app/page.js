@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getSession } from '@/lib/supabase/server';
 import HeroBanner from '@/components/HeroBanner';
+import ShareButton from '@/components/ShareButton';
 import { formatDate, formatDateTime, formatMVR } from '@/lib/utils';
 
 const STEPS = [
@@ -36,7 +37,9 @@ export default async function HomePage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wide text-sea-600 dark:text-sea-400">Nellaidhoo →</p>
-                      <h3 className="text-xl">{t.destination}</h3>
+                      <h3 className="text-xl">
+                        <Link href={'/trips/' + t.id} className="hover:underline">{t.destination}</Link>
+                      </h3>
                     </div>
                     <span className="rounded-full bg-navy-50 px-2.5 py-1 text-xs font-semibold text-navy-700 dark:bg-navy-800 dark:text-navy-100">
                       {left} {left === 1 ? 'seat' : 'seats'} left
@@ -47,11 +50,18 @@ export default async function HomePage() {
                   <p className="mt-3 text-lg font-bold text-navy-800 dark:text-white">
                     {formatMVR(t.price_per_seat)} <span className="text-sm font-normal muted">per seat</span>
                   </p>
-                  {left > 0 && (
-                    <Link href={href} className="btn-secondary mt-4">
-                      Request to join
-                    </Link>
-                  )}
+                  <div className="mt-4 flex gap-2">
+                    {left > 0 && (
+                      <Link href={href} className="btn-primary flex-1">
+                        Request to join
+                      </Link>
+                    )}
+                    <ShareButton
+                      path={'/trips/' + t.id}
+                      title={'Trip to ' + t.destination}
+                      text={`Boat from Nellaidhoo to ${t.destination} on ${formatDateTime(t.departure_at)}. Join on Eku Dhathuru:`}
+                    />
+                  </div>
                 </div>
               );
             })}

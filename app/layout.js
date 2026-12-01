@@ -4,10 +4,20 @@ import Footer from '@/components/Footer';
 import { getSession } from '@/lib/supabase/server';
 const hasSupabaseConfig = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL
+  || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : 'http://localhost:3000');
+
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'Eku Dhathuru — Travel together from Nellaidhoo',
   description:
     'Request a seat, travel together. Shared vessel trips from Hdh. Nellaidhoo to Kulhudhuffushi and nearby islands.',
+  openGraph: {
+    title: 'Eku Dhathuru — Going island-hopping? Go together.',
+    description: 'Pick your island, join a group from Nellaidhoo and share the boat. More travellers, lower fare.',
+    images: [{ url: '/hero.png', width: 1200, height: 628 }],
+    type: 'website',
+  },
 };
 
 export const viewport = {

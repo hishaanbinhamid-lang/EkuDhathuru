@@ -4,6 +4,7 @@ import { getSession } from '@/lib/supabase/server';
 import StatusBadge from '@/components/StatusBadge';
 import SlipUpload from './SlipUpload';
 import CancelRequest from './CancelRequest';
+import ShareButton from '@/components/ShareButton';
 import { destName, formatDate, formatDateTime, formatMVR, TIME_LABELS } from '@/lib/utils';
 
 export const metadata = { title: 'Trip details — Eku Dhathuru' };
@@ -83,6 +84,12 @@ export default async function RequestDetailPage({ params, searchParams }) {
               Your slip was not accepted{lastRejected.reject_reason ? ': ' + lastRejected.reject_reason : '.'} Please upload a new slip.
             </div>
           )}
+          {r.status === 'cancelled_by_admin' && (
+            <div className="alert-error mt-5">
+              Sorry, we couldn't arrange this trip{r.cancel_reason ? ': ' + r.cancel_reason : '.'} You have not been charged.{' '}
+              <Link href="/request" className="font-semibold underline">Request another day</Link>
+            </div>
+          )}
           {r.status === 'trip_cancelled' && (
             <div className="alert-error mt-5">This trip was cancelled{t?.cancel_reason ? ': ' + t.cancel_reason : '.'}</div>
           )}
@@ -95,6 +102,7 @@ export default async function RequestDetailPage({ params, searchParams }) {
             <div className="alert-info mt-5">
               A refund of <strong>{formatMVR(refund?.amount)}</strong> will be sent back to you.
               {t?.status === 'cancelled' && t?.cancel_reason ? ' Trip cancelled: ' + t.cancel_reason : ''}
+              {r.cancel_reason && t?.status !== 'cancelled' ? ' Reason: ' + r.cancel_reason : ''}
             </div>
           )}
           {r.status === 'refunded' && (
@@ -104,7 +112,17 @@ export default async function RequestDetailPage({ params, searchParams }) {
 
         {t && (
           <div className="card">
-            <h2 className="mb-2 text-lg">Trip details</h2>
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <h2 className="text-lg">Trip details</h2>
+              {t.status === 'open' && (
+                <ShareButton
+                  path={'/trips/' + t.id}
+                  title={'Trip to ' + t.destination}
+                  text={`I'm going from Nellaidhoo to ${t.destination} on ${formatDateTime(t.departure_at)}. Join the boat on Eku Dhathuru:`}
+                  className="btn-secondary !py-1.5 text-xs"
+                />
+              )}
+            </div>
             <Row label="Vessel">{t.vessel_name}</Row>
             <Row label="Departure">{formatDateTime(t.departure_at)}</Row>
             <Row label="Meeting point">{t.meeting_point}</Row>

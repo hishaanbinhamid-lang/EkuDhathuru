@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import RegisterForm from '@/app/register/RegisterForm';
+import { createClient } from '@/lib/supabase/client';
 
 // Click areas over the buttons drawn in the banner image (2400 × 1256)
 const BOOK_AREA = { left: '5%', top: '53.8%', width: '19%', height: '9.9%' };
@@ -15,8 +16,12 @@ export default function HeroBanner({ loggedIn }) {
   const [open, setOpen] = useState(false);
 
   function signup() {
-    if (loggedIn) router.push('/my-trips');
-    else setOpen(true);
+    setOpen(true);
+  }
+
+  async function logout() {
+    await createClient().auth.signOut();
+    router.refresh();
   }
 
   useEffect(() => {
@@ -51,13 +56,25 @@ export default function HeroBanner({ loggedIn }) {
           className="absolute hidden rounded-full outline-none ring-white/70 transition hover:bg-white/10 focus-visible:ring-4 sm:block"
           style={BOOK_AREA}
         />
-        <button
-          type="button"
-          onClick={signup}
-          aria-label="Sign up now"
-          className="absolute hidden rounded-xl outline-none ring-white/70 transition hover:bg-white/10 focus-visible:ring-4 sm:block"
-          style={SIGNUP_AREA}
-        />
+        {loggedIn ? (
+          // Covers the "Sign-up Now!" text in the picture with a Log out button
+          <button
+            type="button"
+            onClick={logout}
+            className="absolute hidden items-center justify-center rounded-xl bg-[#0d3b50] font-bold text-white outline-none ring-white/70 transition hover:underline focus-visible:ring-4 sm:flex"
+            style={{ ...SIGNUP_AREA, fontSize: '1.85vw' }}
+          >
+            Log out
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={signup}
+            aria-label="Sign up now"
+            className="absolute hidden rounded-xl outline-none ring-white/70 transition hover:bg-white/10 focus-visible:ring-4 sm:block"
+            style={SIGNUP_AREA}
+          />
+        )}
       </div>
 
       {/* On small phones the picture buttons are tiny, so show real buttons too */}
@@ -65,12 +82,18 @@ export default function HeroBanner({ loggedIn }) {
         <Link href="/request" className="btn flex-1 rounded-full bg-[#FF7A59] py-3 text-base text-[#0d3b50]">
           Book your seat
         </Link>
-        <button type="button" onClick={signup} className="btn flex-1 rounded-full border border-white/40 py-3 text-base text-white">
-          Sign-up Now!
-        </button>
+        {loggedIn ? (
+          <button type="button" onClick={logout} className="btn flex-1 rounded-full border border-white/40 py-3 text-base text-white">
+            Log out
+          </button>
+        ) : (
+          <button type="button" onClick={signup} className="btn flex-1 rounded-full border border-white/40 py-3 text-base text-white">
+            Sign-up Now!
+          </button>
+        )}
       </div>
 
-      {open && (
+      {open && !loggedIn && (
         <div
           className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm sm:items-center"
           onClick={() => setOpen(false)}
