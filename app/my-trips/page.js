@@ -3,6 +3,7 @@ import { getSession } from '@/lib/supabase/server';
 import StatusBadge from '@/components/StatusBadge';
 import PageTitle from '@/components/PageTitle';
 import ApprovalNotice from '@/components/ApprovalNotice';
+import TelegramConnect from '@/components/TelegramConnect';
 import { destName, formatDate, formatDateTime, formatMVR, TIME_LABELS } from '@/lib/utils';
 
 export const metadata = { title: 'My Trips — Eku Dhathuru' };
@@ -22,6 +23,7 @@ export default async function MyTripsPage({ searchParams }) {
     .eq('user_id', user.id)
     .order('created_at', { ascending: false });
   const approved = profile?.status === 'approved';
+  const { data: tg } = await supabase.from('settings').select('telegram_connected, telegram_bot_username').single();
   let contact = null;
   if (!approved) {
     const { data: s } = await supabase.from('settings').select('contact_number').single();
@@ -36,6 +38,11 @@ export default async function MyTripsPage({ searchParams }) {
 
       {searchParams?.welcome === '1' && (
         <div className="alert-success mb-4">Welcome, {profile?.full_name}! Your account has been created.</div>
+      )}
+      {tg?.telegram_connected && !profile?.telegram_chat_id && (
+        <div className="mb-6">
+          <TelegramConnect variant="banner" connected={false} botUsername={tg.telegram_bot_username} />
+        </div>
       )}
       {!approved && (
         <div className="mb-6">
