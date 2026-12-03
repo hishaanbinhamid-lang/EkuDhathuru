@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getSession } from '@/lib/supabase/server';
 import HeroBanner from '@/components/HeroBanner';
 import ShareButton from '@/components/ShareButton';
+import SponsorBanner from '@/components/SponsorBanner';
 import { formatDate, formatDateTime, formatMVR } from '@/lib/utils';
 
 const STEPS = [
@@ -72,6 +73,8 @@ export default async function HomePage() {
           </div>
         )}
       </section>
+
+      <SponsorBanner />
 
       {/* Demand */}
       <section className="container-page mt-12">
