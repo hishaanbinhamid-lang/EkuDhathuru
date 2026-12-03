@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import IslandPicker from '@/components/IslandPicker';
-import { TIME_LABELS, todayMV, errorMessage } from '@/lib/utils';
+import { TIME_LABELS, todayMV, errorMessage, HOME_ORIGIN, DEFAULT_ORIGINS } from '@/lib/utils';
 
 function TimeSelect({ id, value, onChange }) {
   return (
@@ -41,12 +41,16 @@ function Counter({ value, onChange, min, max }) {
   );
 }
 
-export default function RequestForm({ islands, userId, initial }) {
+export default function RequestForm({ islands, userId, initial, origins = DEFAULT_ORIGINS }) {
   const router = useRouter();
   const today = todayMV();
   const validIsland = initial.island && islands.some((i) => String(i.id) === initial.island);
+  const homeIsland = islands.find((i) => i.name.toLowerCase() === HOME_ORIGIN.toLowerCase());
 
+  const [origin, setOrigin] = useState(origins.includes(initial.origin) ? initial.origin : HOME_ORIGIN);
   const [island, setIsland] = useState(validIsland ? initial.island : initial.other ? 'other' : '');
+  const fromHome = origin === HOME_ORIGIN;
+  const destIsland = fromHome ? island : homeIsland ? String(homeIsland.id) : '';
   const [other, setOther] = useState(initial.other || '');
   const [date, setDate] = useState(initial.date && initial.date >= today ? initial.date : '');
   const [time, setTime] = useState('any');
@@ -62,8 +66,8 @@ export default function RequestForm({ islands, userId, initial }) {
   async function submit(e) {
     e.preventDefault();
     setError('');
-    if (!island) return setError('Please choose a destination.');
-    if (island === 'other' && !other.trim()) return setError('Please type the island name.');
+    if (!destIsland) return setError('Please choose a destination.');
+    if (fromHome && island === 'other' && !other.trim()) return setError('Please type the island name.');
     if (!date || date < today) return setError('Please choose a travel date from today onwards.');
     if (tripType === 'return' && (!returnDate || returnDate < date))
       return setError('Return date must be on or after the travel date.');
@@ -73,8 +77,9 @@ export default function RequestForm({ islands, userId, initial }) {
       .from('trip_requests')
       .insert({
         user_id: userId,
-        island_id: island === 'other' ? null : Number(island),
-        destination_other: island === 'other' ? other.trim() : null,
+        origin,
+        island_id: destIsland === 'other' ? null : Number(destIsland),
+        destination_other: destIsland === 'other' ? other.trim() : null,
         travel_date: date,
         preferred_time: time,
         seats,
@@ -98,13 +103,36 @@ export default function RequestForm({ islands, userId, initial }) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="label">From</label>
-          <input className="input bg-slate-100 dark:bg-navy-800" value="Hdh. Nellaidhoo" disabled />
+          <label className="label" htmlFor="origin">From</label>
+          <div className="grid grid-cols-2 gap-2" id="origin">
+            {origins.map((o) => (
+              <button
+                type="button"
+                key={o}
+                onClick={() => setOrigin(o)}
+                className={
+                  'rounded-xl border px-3 py-3 text-sm font-semibold transition ' +
+                  (origin === o
+                    ? 'border-navy-700 bg-navy-800 text-white dark:border-sea-500 dark:bg-sea-500 dark:text-navy-950'
+                    : 'border-slate-300 dark:border-navy-600')
+                }
+              >
+                {o}
+              </button>
+            ))}
+          </div>
         </div>
         <div>
           <label className="label" htmlFor="island">To</label>
-          <IslandPicker islands={islands} value={island} onChange={setIsland} />
-          {island === 'other' && (
+          {fromHome ? (
+            <IslandPicker islands={islands} value={island} onChange={setIsland} exclude={[HOME_ORIGIN]} />
+          ) : (
+            <>
+              <input className="input bg-slate-100 dark:bg-navy-800" value={HOME_ORIGIN} disabled />
+              <p className="muted mt-1.5 text-xs">Trips from {origin} go to {HOME_ORIGIN} only.</p>
+            </>
+          )}
+          {fromHome && island === 'other' && (
             <input
               className="input mt-2"
               placeholder="Type the island name"

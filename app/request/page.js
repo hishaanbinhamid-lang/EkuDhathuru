@@ -29,7 +29,9 @@ export default async function RequestPage({ searchParams }) {
     .order('sort_order')
     .order('name');
 
+  const { data: settings } = await supabase.from('settings').select('origins').single();
   const initial = {
+    origin: typeof searchParams?.origin === 'string' ? searchParams.origin : '',
     island: typeof searchParams?.island === 'string' ? searchParams.island : '',
     other: typeof searchParams?.other === 'string' ? searchParams.other : '',
     date: typeof searchParams?.date === 'string' ? searchParams.date : '',
@@ -40,7 +42,7 @@ export default async function RequestPage({ searchParams }) {
       <div className="mx-auto max-w-2xl">
         <h1 className="text-2xl sm:text-3xl">Request a seat</h1>
         <p className="muted mt-1">We'll arrange a vessel when enough people want to travel on the same day.</p>
-        <RequestForm islands={islands || []} userId={user.id} initial={initial} />
+        <RequestForm islands={islands || []} userId={user.id} initial={initial} origins={settings?.origins || undefined} />
       </div>
     </div>
   );

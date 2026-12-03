@@ -29,7 +29,7 @@ export default async function TripsPage({ searchParams }) {
         <div className="table-wrap">
           <table className="table">
             <thead>
-              <tr><th>Destination</th><th>Departure</th><th>Vessel</th><th>Price/seat</th><th>Booked</th><th>Paid</th><th>Status</th></tr>
+              <tr><th>Route</th><th>Departure</th><th>Vessel</th><th>Price/seat</th><th>Booked</th><th>Paid</th><th>Status</th></tr>
             </thead>
             <tbody>
               {trips.map((t) => {
@@ -38,7 +38,7 @@ export default async function TripsPage({ searchParams }) {
                 const paid = reqs.filter((r) => ['confirmed', 'completed'].includes(r.status)).reduce((a, r) => a + r.seats, 0);
                 return (
                   <tr key={t.id}>
-                    <td><Link href={'/admin/trips/' + t.id} className="font-semibold text-navy-700 hover:underline dark:text-sea-400">{t.destination}</Link></td>
+                    <td><Link href={'/admin/trips/' + t.id} className="font-semibold text-navy-700 hover:underline dark:text-sea-400">{t.origin || 'Nellaidhoo'} → {t.destination}</Link></td>
                     <td className="whitespace-nowrap">{formatDateTime(t.departure_at)}</td>
                     <td>{t.vessel_name}</td>
                     <td>{formatMVR(t.price_per_seat)}</td>

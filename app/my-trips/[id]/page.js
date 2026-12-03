@@ -57,7 +57,7 @@ export default async function RequestDetailPage({ params, searchParams }) {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-sea-600 dark:text-sea-400">
-                Hdh. Nellaidhoo → {r.trip_type === 'return' ? 'Return trip' : 'One-way'}
+                {r.origin || 'Nellaidhoo'} → · {r.trip_type === 'return' ? 'Return trip' : 'One-way'}
               </p>
               <h1 className="text-3xl">{destName(r)}</h1>
               <p className="muted mt-1 text-sm">Booking code: <strong className="text-slate-800 dark:text-white">{r.booking_code}</strong></p>
@@ -118,7 +118,7 @@ export default async function RequestDetailPage({ params, searchParams }) {
                 <ShareButton
                   path={'/trips/' + t.id}
                   title={'Trip to ' + t.destination}
-                  text={`I'm going from Nellaidhoo to ${t.destination} on ${formatDateTime(t.departure_at)}. Join the boat on Eku Dhathuru:`}
+                  text={`I'm going from ${t.origin || 'Nellaidhoo'} to ${t.destination} on ${formatDateTime(t.departure_at)}. Join the boat on Eku Dhathuru:`}
                   className="btn-secondary !py-1.5 text-xs"
                 />
               )}

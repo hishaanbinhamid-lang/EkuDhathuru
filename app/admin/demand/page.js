@@ -21,8 +21,9 @@ export default async function DemandPage() {
   const groups = {};
   (requests || []).forEach((r) => {
     const dest = destName(r);
-    const key = r.travel_date + '|' + dest.toLowerCase();
-    if (!groups[key]) groups[key] = { dest, date: r.travel_date, islandId: r.island_id, items: [], seats: 0, infants: 0 };
+    const origin = r.origin || 'Nellaidhoo';
+    const key = r.travel_date + '|' + origin.toLowerCase() + '|' + dest.toLowerCase();
+    if (!groups[key]) groups[key] = { origin, dest, date: r.travel_date, islandId: r.island_id, items: [], seats: 0, infants: 0 };
     groups[key].items.push(r);
     groups[key].seats += r.seats;
     groups[key].infants += r.infants;
@@ -31,21 +32,22 @@ export default async function DemandPage() {
 
   return (
     <div>
-      <PageTitle title="Demand board" subtitle="Waiting requests grouped by destination and date." />
+      <PageTitle title="Demand board" subtitle="Waiting requests grouped by route and date." />
       {list.length === 0 ? (
         <div className="card"><p className="muted">No waiting requests.</p></div>
       ) : (
         <div className="space-y-5">
           {list.map((g) => {
-            const params = new URLSearchParams({ dest: g.dest, date: g.date });
+            const params = new URLSearchParams({ origin: g.origin, dest: g.dest, date: g.date });
             if (g.islandId) params.set('island', String(g.islandId));
             const timeCounts = {};
             g.items.forEach((r) => (timeCounts[r.preferred_time] = (timeCounts[r.preferred_time] || 0) + r.seats));
             return (
-              <div key={g.dest + g.date} className="card">
+              <div key={g.origin + g.dest + g.date} className="card">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-xl">{g.dest}</h2>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-sea-600 dark:text-sea-400">From {g.origin}</p>
+                    <h2 className="text-xl">{g.origin} → {g.dest}</h2>
                     <p className="muted text-sm">{formatDate(g.date)}</p>
                     <p className="mt-1 text-xs muted">
                       {Object.entries(timeCounts).map(([k, v]) => `${TIME_LABELS[k]}: ${v}`).join(' · ')}

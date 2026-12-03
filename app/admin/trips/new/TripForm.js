@@ -4,10 +4,14 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import IslandPicker from '@/components/IslandPicker';
-import { calcPrice, destName, errorMessage, formatDate, formatMVR, localToISO, TIME_LABELS } from '@/lib/utils';
+import { calcPrice, destName, errorMessage, formatDate, formatMVR, localToISO, TIME_LABELS, HOME_ORIGIN, DEFAULT_ORIGINS } from '@/lib/utils';
 
-export default function TripForm({ requests, settings, islands, initial }) {
+export default function TripForm({ requests: allRequests, settings, islands, initial, vessels = [] }) {
   const router = useRouter();
+  const origins = settings?.origins?.length ? settings.origins : DEFAULT_ORIGINS;
+  const [origin, setOrigin] = useState(origins.includes(initial.origin) ? initial.origin : HOME_ORIGIN);
+  const requests = useMemo(() => allRequests.filter((r) => (r.origin || HOME_ORIGIN) === origin), [allRequests, origin]);
+  const homeIsland = islands.find((i) => i.name.toLowerCase() === HOME_ORIGIN.toLowerCase());
   const initialIsland = initial.island && islands.some((i) => String(i.id) === initial.island) ? initial.island : initial.dest ? 'other' : '';
 
   const [island, setIsland] = useState(initialIsland);
@@ -15,15 +19,34 @@ export default function TripForm({ requests, settings, islands, initial }) {
   const [showAll, setShowAll] = useState(!initial.dest);
   const [selected, setSelected] = useState(() => {
     if (!initial.dest) return [];
-    return requests
+    return allRequests
+      .filter((r) => (r.origin || HOME_ORIGIN) === (initial.origin || HOME_ORIGIN))
       .filter((r) => destName(r).toLowerCase() === initial.dest.toLowerCase() && (!initial.date || r.travel_date === initial.date))
       .map((r) => r.id);
   });
+  const [vesselId, setVesselId] = useState('');
   const [vessel, setVessel] = useState('');
   const [vesselContact, setVesselContact] = useState('');
   const [capacity, setCapacity] = useState(12);
   const [departure, setDeparture] = useState(initial.date ? initial.date + 'T07:00' : '');
-  const [meeting, setMeeting] = useState('Nellaidhoo jetty');
+  const [meeting, setMeeting] = useState((origins.includes(initial.origin) ? initial.origin : HOME_ORIGIN) + ' jetty');
+
+  function pickVessel(id) {
+    setVesselId(id);
+    const v = vessels.find((x) => x.id === id);
+    if (v) {
+      setVessel(v.vessel_name);
+      setVesselContact(v.captain_contact || '');
+      setCapacity(v.seats);
+    }
+  }
+
+  function changeOrigin(o) {
+    setOrigin(o);
+    setSelected([]);
+    setMeeting(o + ' jetty');
+    if (o !== HOME_ORIGIN && homeIsland) setIsland(String(homeIsland.id));
+  }
   const [hasReturn, setHasReturn] = useState(false);
   const [returnAt, setReturnAt] = useState('');
   const [cost, setCost] = useState('');
@@ -33,7 +56,7 @@ export default function TripForm({ requests, settings, islands, initial }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const destination = island === 'other' ? destOther.trim() : islands.find((i) => String(i.id) === island)?.name || '';
+  const destination = origin !== HOME_ORIGIN ? HOME_ORIGIN : island === 'other' ? destOther.trim() : islands.find((i) => String(i.id) === island)?.name || '';
 
   const visible = useMemo(() => {
     if (showAll || !destination) return requests;
@@ -62,8 +85,10 @@ export default function TripForm({ requests, settings, islands, initial }) {
 
     setLoading(true);
     const { data, error } = await createClient().rpc('create_trip', {
-      p_island_id: island === 'other' ? null : Number(island),
+      p_origin: origin,
+      p_island_id: origin !== HOME_ORIGIN ? (homeIsland ? homeIsland.id : null) : island === 'other' ? null : Number(island),
       p_destination: destination,
+      p_vessel_id: vesselId || null,
       p_vessel_name: vessel.trim(),
       p_vessel_contact: vesselContact.trim() || null,
       p_capacity: Number(capacity),
@@ -86,12 +111,33 @@ export default function TripForm({ requests, settings, islands, initial }) {
     <form onSubmit={submit} className="grid gap-6 lg:grid-cols-5">
       <div className="space-y-6 lg:col-span-3">
         <div className="card space-y-4">
-          <h2 className="text-lg">1. Destination & requests</h2>
+          <h2 className="text-lg">1. Route & requests</h2>
+          <div>
+            <label className="label">From</label>
+            <div className="flex flex-wrap gap-2">
+              {origins.map((o) => (
+                <button
+                  type="button"
+                  key={o}
+                  onClick={() => changeOrigin(o)}
+                  className={(origin === o ? 'btn-primary' : 'btn-secondary') + ' !py-2'}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+          </div>
           <div>
             <label className="label">Destination</label>
-            <IslandPicker islands={islands} value={island} onChange={setIsland} />
-            {island === 'other' && (
-              <input className="input mt-2" placeholder="Island name" value={destOther} onChange={(e) => setDestOther(e.target.value)} />
+            {origin === HOME_ORIGIN ? (
+              <>
+                <IslandPicker islands={islands} value={island} onChange={setIsland} exclude={[HOME_ORIGIN]} />
+                {island === 'other' && (
+                  <input className="input mt-2" placeholder="Island name" value={destOther} onChange={(e) => setDestOther(e.target.value)} />
+                )}
+              </>
+            ) : (
+              <input className="input bg-slate-100 dark:bg-navy-800" value={HOME_ORIGIN} disabled />
             )}
           </div>
           <div className="flex items-center justify-between">
@@ -130,6 +176,22 @@ export default function TripForm({ requests, settings, islands, initial }) {
 
         <div className="card space-y-4">
           <h2 className="text-lg">2. Vessel & time</h2>
+          <div>
+            <label className="label">Saved vessel</label>
+            <select className="input" value={vesselId} onChange={(e) => pickVessel(e.target.value)}>
+              <option value="">— Choose a vessel (or type the details below) —</option>
+              {vessels.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.vessel_name} · {v.captain_name} · {v.seats} seats
+                </option>
+              ))}
+            </select>
+            {vessels.length === 0 && (
+              <p className="muted mt-1 text-xs">
+                No saved vessels yet. Add them in <a href="/admin/vessels" className="underline">Admin → Vessels</a>.
+              </p>
+            )}
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="label">Vessel name</label>

@@ -15,7 +15,7 @@ export default async function AdminTripPage({ params }) {
 
   const { data: t } = await supabase
     .from('trips')
-    .select('*, trip_requests(*, profiles(full_name, address, contact_number, phone), payments(status, reject_reason, created_at), refunds(amount, status))')
+    .select('*, vessels(*), trip_requests(*, profiles(full_name, address, contact_number, phone), payments(status, reject_reason, created_at), refunds(amount, status))')
     .eq('id', params.id)
     .single();
   if (!t) notFound();
@@ -33,6 +33,7 @@ export default async function AdminTripPage({ params }) {
   let waiting = [];
   if (t.status === 'open') {
     let q = supabase.from('trip_requests').select('*, islands(name), profiles(full_name)').eq('status', 'waiting').order('travel_date');
+    q = q.eq('origin', t.origin || 'Nellaidhoo');
     q = t.island_id ? q.eq('island_id', t.island_id) : q.ilike('destination_other', t.destination);
     const { data } = await q;
     waiting = data || [];
@@ -54,7 +55,7 @@ export default async function AdminTripPage({ params }) {
       <div className="card">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-sea-600 dark:text-sea-400">Nellaidhoo →</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-sea-600 dark:text-sea-400">{t.origin || 'Nellaidhoo'} →</p>
             <h1 className="text-3xl">{t.destination}</h1>
             <p className="mt-1">{formatDateTime(t.departure_at)} · {t.meeting_point}</p>
             {t.return_at && <p className="muted text-sm">Return: {formatDateTime(t.return_at)}</p>}
@@ -65,7 +66,7 @@ export default async function AdminTripPage({ params }) {
             <ShareButton
               path={'/trips/' + t.id}
               title={'Trip to ' + t.destination}
-              text={`Boat from Nellaidhoo to ${t.destination} on ${formatDateTime(t.departure_at)}. Join on Eku Dhathuru:`}
+              text={`Boat from ${t.origin || 'Nellaidhoo'} to ${t.destination} on ${formatDateTime(t.departure_at)}. Join on Eku Dhathuru:`}
             />
           </div>
         </div>
@@ -86,6 +87,25 @@ export default async function AdminTripPage({ params }) {
         </div>
         <p className="muted mt-3 text-xs">Vessel cost {formatMVR(t.vessel_cost)} + service fee {formatMVR(t.service_fee)}</p>
       </div>
+
+      {t.vessels && (
+        <div className="card">
+          <h2 className="mb-3 text-lg">Vessel & captain</h2>
+          <div className="grid gap-3 text-sm sm:grid-cols-3">
+            <div><p className="muted text-xs">Vessel</p><p className="font-semibold">{t.vessels.vessel_name} · {t.vessels.seats} seats</p></div>
+            <div>
+              <p className="muted text-xs">Captain</p>
+              <p className="font-semibold">{t.vessels.captain_name}</p>
+              <a href={'tel:' + t.vessels.captain_contact} className="text-navy-600 hover:underline dark:text-sea-400">{t.vessels.captain_contact}</a>
+            </div>
+            <div>
+              <p className="muted text-xs">Pay the captain (vessel cost {formatMVR(t.vessel_cost)})</p>
+              <p className="font-semibold">{t.vessels.account_name || '—'}</p>
+              <p className="font-mono">{t.vessels.account_number || '—'}</p>
+            </div>
+          </div>
+        </div>
+      )}
 
       <TripActions trip={t} waiting={waiting} passengers={passengers} />
 

@@ -14,7 +14,7 @@ async function getTrip(id) {
 export async function generateMetadata({ params }) {
   const t = await getTrip(params.id);
   if (!t) return { title: 'Trip not found — Eku Dhathuru' };
-  const title = `Nellaidhoo → ${t.destination} · ${formatDateTime(t.departure_at)}`;
+  const title = `${t.origin || 'Nellaidhoo'} → ${t.destination} · ${formatDateTime(t.departure_at)}`;
   const description = `Shared boat trip. ${formatMVR(t.price_per_seat)} per seat, ${Math.max(t.capacity - t.seats_taken, 0)} seats left. Join on Eku Dhathuru.`;
   return { title: title + ' — Eku Dhathuru', description, openGraph: { title, description, images: ['/hero.png'] } };
 }
@@ -26,8 +26,8 @@ export default async function PublicTripPage({ params }) {
   const left = Math.max(t.capacity - t.seats_taken, 0);
   const open = t.status === 'open' && new Date(t.departure_at) > new Date();
   const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Indian/Maldives' }).format(new Date(t.departure_at));
-  const joinHref = `/request?${t.island_id ? 'island=' + t.island_id : 'other=' + encodeURIComponent(t.destination)}&date=${date}`;
-  const shareText = `Boat from Nellaidhoo to ${t.destination} on ${formatDateTime(t.departure_at)}. Join on Eku Dhathuru:`;
+  const joinHref = `/request?origin=${encodeURIComponent(t.origin || 'Nellaidhoo')}&${t.island_id ? 'island=' + t.island_id : 'other=' + encodeURIComponent(t.destination)}&date=${date}`;
+  const shareText = `Boat from ${t.origin || 'Nellaidhoo'} to ${t.destination} on ${formatDateTime(t.departure_at)}. Join on Eku Dhathuru:`;
 
   return (
     <div className="container-page py-10">
@@ -35,7 +35,7 @@ export default async function PublicTripPage({ params }) {
         <div className="card overflow-hidden !p-0">
           <div className="bg-navy-800 p-6 text-white dark:bg-navy-950">
             <p className="text-xs font-semibold uppercase tracking-widest text-sea-400">Shared boat trip</p>
-            <h1 className="mt-1 text-3xl !text-white">Nellaidhoo → {t.destination}</h1>
+            <h1 className="mt-1 text-3xl !text-white">{t.origin || 'Nellaidhoo'} → {t.destination}</h1>
             <p className="mt-2 text-navy-100">{formatDateTime(t.departure_at)}</p>
             {t.return_at && <p className="text-sm text-navy-200">Return: {formatDateTime(t.return_at)}</p>}
           </div>

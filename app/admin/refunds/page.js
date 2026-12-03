@@ -10,7 +10,7 @@ export default async function RefundsPage() {
   const supabase = createClient();
   const { data: refunds } = await supabase
     .from('refunds')
-    .select('*, trip_requests(id, booking_code, seats, status, destination_other, trip_id, cancel_reason, profiles(full_name, contact_number), trips(id, destination, departure_at, price_per_seat, status, cancel_reason), payments(slip_path, status))')
+    .select('*, trip_requests(id, booking_code, seats, status, origin, destination_other, trip_id, cancel_reason, profiles(full_name, contact_number), trips(id, origin, destination, departure_at, price_per_seat, status, cancel_reason), payments(slip_path, status))')
     .order('status')
     .order('created_at', { ascending: false })
     .limit(100);

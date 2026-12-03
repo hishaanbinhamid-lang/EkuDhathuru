@@ -86,7 +86,7 @@ export default async function RequestsPage({ searchParams }) {
                   <div className="muted text-xs">{r.profiles?.contact_number} · {r.booking_code}</div>
                 </td>
                 <td>
-                  {destName(r)}
+                  {r.origin || 'Nellaidhoo'} → {destName(r)}
                   <div className="muted text-xs">
                     {r.trips?.departure_at ? (
                       <Link href={'/admin/trips/' + r.trip_id} className="hover:underline">{formatDateTime(r.trips.departure_at)}</Link>

@@ -7,7 +7,7 @@ import MessageButton from '@/components/MessageButton';
 import { messageCtx } from '@/lib/messages';
 import { formatDateTime, formatMVR } from '@/lib/utils';
 
-const SELECT = '*, trip_requests(id, booking_code, seats, status, destination_other, trip_id, cancel_reason, profiles(full_name, contact_number), trips(id, destination, departure_at, price_per_seat, payment_deadline, meeting_point, vessel_name, status, cancel_reason))';
+const SELECT = '*, trip_requests(id, booking_code, seats, status, origin, destination_other, trip_id, cancel_reason, profiles(full_name, contact_number), trips(id, origin, destination, departure_at, price_per_seat, payment_deadline, meeting_point, vessel_name, status, cancel_reason))';
 
 export default async function PaymentsPage() {
   const supabase = createClient();

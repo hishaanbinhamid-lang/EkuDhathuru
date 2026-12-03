@@ -5,12 +5,13 @@ import { ATOLL_NAMES } from '@/lib/utils';
 
 // Searchable island dropdown, grouped by atoll, inhabited islands first.
 // value: island id as string, or 'other'
-export default function IslandPicker({ islands, value, onChange, id = 'island' }) {
+export default function IslandPicker({ islands, value, onChange, id = 'island', exclude = [] }) {
   const [query, setQuery] = useState('');
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = (islands || []).filter((i) => !q || i.name.toLowerCase().includes(q));
+    const skip = exclude.map((x) => String(x).toLowerCase());
+    const list = (islands || []).filter((i) => !skip.includes(i.name.toLowerCase()) && (!q || i.name.toLowerCase().includes(q)));
     const popular = list.filter((i) => i.sort_order === 0);
     const byAtoll = ['HDh', 'HA', 'Sh', 'Other']
       .map((a) => ({
@@ -21,7 +22,7 @@ export default function IslandPicker({ islands, value, onChange, id = 'island' }
       }))
       .filter((g) => g.items.length > 0);
     return { popular, byAtoll, count: list.length };
-  }, [islands, query]);
+  }, [islands, query, exclude]);
 
   return (
     <div className="space-y-2">

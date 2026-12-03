@@ -66,7 +66,7 @@ export default async function MyTripsPage({ searchParams }) {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-wide text-sea-600 dark:text-sea-400">
-                    Nellaidhoo → {r.trip_type === 'return' ? '↔ Return' : 'One-way'}
+                    {r.origin || 'Nellaidhoo'} → · {r.trip_type === 'return' ? '↔ Return' : 'One-way'}
                   </p>
                   <h2 className="truncate text-xl">{destName(r)}</h2>
                 </div>
