@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import StatusBadge from '@/components/StatusBadge';
 import TripActions from './TripActions';
+import AnnounceSeats from './AnnounceSeats';
 import RemoveButton from './RemoveButton';
 import MessageButton from '@/components/MessageButton';
 import ShareButton from '@/components/ShareButton';
@@ -29,6 +30,8 @@ export default async function AdminTripPage({ params }) {
   const confirmedSeats = confirmedReqs.reduce((a, r) => a + r.seats, 0);
   const confirmedInfants = confirmedReqs.reduce((a, r) => a + r.infants, 0);
   const others = reqs.filter((r) => !active.includes(r));
+  const left = Math.max(t.capacity - booked, 0);
+  const canAnnounce = t.status === 'open' && left > 0 && new Date(t.departure_at) > new Date();
 
   let waiting = [];
   if (t.status === 'open') {
@@ -105,6 +108,10 @@ export default async function AdminTripPage({ params }) {
             </div>
           </div>
         </div>
+      )}
+
+      {canAnnounce && (
+        <AnnounceSeats tripId={t.id} left={left} announcedAt={t.announced_at} announcedTo={t.announced_to} />
       )}
 
       <TripActions trip={t} waiting={waiting} passengers={passengers} />
