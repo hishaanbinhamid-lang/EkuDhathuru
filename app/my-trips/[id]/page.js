@@ -4,6 +4,7 @@ import { getSession } from '@/lib/supabase/server';
 import StatusBadge from '@/components/StatusBadge';
 import SlipUpload from './SlipUpload';
 import CancelRequest from './CancelRequest';
+import NoCancelNotice from '@/components/NoCancelNotice';
 import ShareButton from '@/components/ShareButton';
 import { destName, formatDate, formatDateTime, formatMVR, TIME_LABELS } from '@/lib/utils';
 
@@ -36,11 +37,10 @@ export default async function RequestDetailPage({ params, searchParams }) {
   const payments = (r.payments || []).sort((a, b) => b.created_at.localeCompare(a.created_at));
   const lastRejected = payments.find((p) => p.status === 'rejected');
   const refund = (r.refunds || [])[0];
-  const refundCutoff = t ? new Date(new Date(t.departure_at).getTime() - (settings?.refund_cutoff_hours ?? 24) * 3600 * 1000) : null;
   const canPay = ['payment_due', 'slip_rejected'].includes(r.status) && t && new Date(t.payment_deadline) > new Date();
-  const canCancel = ['waiting', 'payment_due', 'slip_rejected', 'slip_uploaded', 'confirmed'].includes(r.status) &&
-    (!t || new Date(t.departure_at) > new Date());
-  const paid = ['slip_uploaded', 'confirmed'].includes(r.status);
+  // Seats can only be cancelled before the trip is arranged
+  const canCancel = r.status === 'waiting';
+  const arranged = ['payment_due', 'slip_rejected', 'slip_uploaded', 'confirmed'].includes(r.status);
 
   return (
     <div className="container-page py-10">
@@ -76,6 +76,8 @@ export default async function RequestDetailPage({ params, searchParams }) {
               We're collecting requests for this day. When enough people join, we'll arrange the trip and show the price here.
             </div>
           )}
+          {r.status === 'waiting' && <NoCancelNotice className="mt-3" />}
+          {arranged && <NoCancelNotice arranged className="mt-3" />}
           {r.status === 'slip_uploaded' && (
             <div className="alert-info mt-5">We received your slip and are checking it. Your seat will be confirmed soon.</div>
           )}
@@ -184,12 +186,7 @@ export default async function RequestDetailPage({ params, searchParams }) {
         )}
 
         {canCancel && (
-          <CancelRequest
-            requestId={r.id}
-            paid={paid}
-            refundCutoff={refundCutoff?.toISOString()}
-            cutoffHours={settings?.refund_cutoff_hours ?? 24}
-          />
+          <CancelRequest requestId={r.id} />
         )}
       </div>
     </div>
