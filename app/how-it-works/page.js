@@ -5,7 +5,6 @@ export const metadata = { title: 'How it works — Eku Dhathuru' };
 
 export default async function HowItWorksPage() {
   const { data: s } = await createClient().from('settings').select('*').single();
-  const cutoff = s?.refund_cutoff_hours ?? 24;
   const deadline = s?.payment_deadline_hours ?? 2;
 
   const faqs = [
@@ -25,7 +24,7 @@ export default async function HowItWorksPage() {
     { q: 'When is my seat confirmed?', a: 'As soon as we check your slip. You will see "Seat confirmed" on your My Trips page.' },
     {
       q: 'Can I cancel?',
-      a: `Yes. If you haven't paid, you can cancel anytime. If you have paid, you get a full refund when you cancel at least ${cutoff} hours before departure. After that, no refund is given.`,
+      a: 'Only before the trip is arranged. While your request is waiting, you can cancel it anytime from My Trips. Once the trip is arranged, seats cannot be cancelled, because the vessel is booked and the cost is shared by everyone on board.',
     },
     { q: 'What if the trip is cancelled?', a: 'If we cancel a trip (for example due to bad weather), everyone who paid gets a full refund.' },
     { q: 'What if not enough people request?', a: 'We will decide whether the trip can still go ahead. If not, your request will show as expired and you pay nothing.' },
