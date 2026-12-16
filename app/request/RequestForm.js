@@ -1,5 +1,6 @@
 'use client';
 
+import NoCancelNotice from '@/components/NoCancelNotice';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -225,6 +226,8 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
           maxLength={300}
         />
       </div>
+
+      <NoCancelNotice />
 
       <button className="btn-primary w-full py-3 text-base" disabled={loading}>
         {loading ? 'Sending…' : 'Send request'}
