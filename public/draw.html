@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="dv" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Naseebuveriyaa — Eku Dhathuru</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d3b4f">
+<link rel="icon" href="/icon.svg">
+<script>
+// Same day/night choice as the rest of the site
+try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Thaana:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8fafc,#040f1f);--card:light-dark(#fff,#071a33);--ink:light-dark(#0b2545,#f1f5f9);--soft:light-dark(#5b6b81,#94a3b8);--line:light-dark(#cbd5e1,#1f4173);--edge:light-dark(#e2e8f0,#13315c);--field:light-dark(#fff,#040f1f);--act:light-dark(#0b2545,#1ea7c5);--teal:light-dark(#0f7f8a,#38c3dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 Inter,"Noto Sans Thaana","MV Boli",Faruma,sans-serif;overflow-x:clip}
+button,textarea,.up{font:inherit}
+button,.up{min-height:44px;cursor:pointer;border-radius:12px}
+:focus-visible,.up:focus-within{outline:3px solid #1ea7c5;outline-offset:3px}
+.name{unicode-bidi:plaintext;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stage{position:relative;overflow:hidden;background:#0d3b4f;color:#fff;padding:clamp(18px,3vw,28px) max(5vw,16px) 170px;text-align:center}
+#home{display:block;width:fit-content;margin:0 auto 6px 0}
+#logo{display:block;height:44px;width:auto}
+h1{margin:0 0 18px;font-size:clamp(32px,6vw,52px);line-height:1.5;font-weight:800}
+.ticket{position:relative;max-width:860px;margin:auto;min-height:clamp(210px,32vw,300px);display:grid;place-items:center;padding:28px clamp(36px,8vw,90px);background:#ffc857;color:#0b2545;border-radius:16px;
+-webkit-mask:radial-gradient(circle 20px at 0 50%,#0000 98%,#000) right/51% 100% no-repeat,radial-gradient(circle 20px at 100% 50%,#0000 98%,#000) left/51% 100% no-repeat;
+-webkit-mask:radial-gradient(circle 20px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat,radial-gradient(circle 20px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat;
+mask:radial-gradient(circle 20px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat,radial-gradient(circle 20px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat}
+.ticket::before,.ticket::after{content:"";position:absolute;inset-block:14px;border-left:3px dashed #0d3b4f}
+.ticket::before{left:clamp(26px,6vw,64px)}.ticket::after{right:clamp(26px,6vw,64px)}
+#cheer{margin:0;font-weight:800;font-size:20px;color:#0d3b4f}
+#show{margin:0;font-weight:800;line-height:1.6;font-size:clamp(30px,7vw,68px)}
+#show.long{font-size:clamp(24px,4.6vw,44px)}
+#show.idle{font-size:clamp(18px,3vw,24px);font-weight:600}
+.won #show{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6)}}
+#draw{margin-top:24px;min-height:60px;padding:8px 36px;border:0;border-radius:99px;background:#ff7a59;color:#0b2545;font-size:22px;font-weight:800}
+#draw:hover:enabled{background:#ff9378}
+#draw:disabled{cursor:not-allowed;background:#ffffff26;color:#d6e6ea}
+#board{max-width:1100px;margin:auto;display:grid;gap:18px;align-items:center}
+.ticket{width:100%}
+#gift{margin:0 auto;width:100%;max-width:420px;overflow:hidden;border-radius:16px;background:#fff;color:#0b2545;text-align:right}
+#gpic{display:block;width:100%;max-height:300px;object-fit:contain;background:#fff}
+#gift figcaption{padding:12px 18px 14px;border-top:3px dashed #0d3b4f}
+#gname,#ginfo{display:block}
+#gname{font-size:21px;font-weight:800;line-height:1.7}
+#ginfo{white-space:pre-line;color:#43556b}
+#gift figcaption :empty,#gift figcaption:not(:has(:not(:empty))){display:none}
+@media(min-width:680px){#board.two{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}#board.two .ticket{padding-inline:clamp(36px,6vw,80px)}#board.two #show:not(.idle){font-size:clamp(26px,4.6vw,56px)}#board.two #show.long{font-size:clamp(22px,3.2vw,36px)}}
+#show.clock{font-size:clamp(30px,6vw,60px);font-variant-numeric:tabular-nums}
+.sun,.boat,.sea{position:absolute;pointer-events:none}
+.sun{right:9%;bottom:70px;width:92px;height:46px;border-radius:92px 92px 0 0;background:#ffc857}
+.sea{inset:auto 0 0;height:70px;width:100%;background:#17a2a8}
+.boat{bottom:56px;left:8%;width:124px;transition:left 5s ease-in-out}
+.far .boat{left:58%}
+.bit{z-index:2;position:absolute;top:-20px;width:10px;height:18px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(760px) rotate(900deg)}}
+</style>
+<header class="stage" id="stage">
+  <a id="home" href="/"><img id="logo" src="/logo-white.svg" alt="Eku Dhathuru"></a>
+  <h1>ނަސީބުވެރިޔާ</h1>
+  <div id="board">
+  <figure id="gift" hidden>
+    <img id="gpic" alt="އިނާމުގެ ފޮޓޯ">
+    <figcaption><b id="gname" class="name"></b><span id="ginfo" class="name"></span></figcaption>
+  </figure>
+  <div class="ticket" id="ticket"><div>
+    <p id="cheer" hidden>މަރުޙަބާ!</p>
+    <p id="show" class="name idle" aria-live="off">ނަންތައް ލިޔުއްވާ، ނުވަތަ ލިސްޓެއް އަޕްލޯޑްކުރައްވާ</p>
+  </div></div>
+  </div>
+  <button id="draw" disabled>ނަސީބުވެރިޔާ ހޮވާ</button>
+  <span id="live" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
+  <i class="sun"></i>
+  <svg class="sea" aria-hidden="true"><defs><pattern id="wv" width="172" height="70" patternUnits="userSpaceOnUse"><g fill="none" stroke-width="3"><path stroke="#5fd4d6" d="M-43 24q43-14 86 0t86 0t86 0"/><path stroke="#0d5068" d="M-43 48q43-14 86 0t86 0t86 0"/></g></pattern></defs><rect width="100%" height="70" fill="url(#wv)"/></svg>
+  <svg class="boat" viewBox="0 0 124 56" aria-hidden="true"><path fill="#ff7a59" d="M59 7v33H34z"/><path fill="#fff" d="M62 0v40h34z"/><path fill="#0b2f40" stroke="#5fd4d6" stroke-width="1" d="M1 43h122l-13 12H15z"/></svg>
+</header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:clamp(24px,4vw,48px) max(5vw,16px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:start}
+.col{display:grid;gap:20px}
+section{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:20px;box-shadow:0 1px 2px #0b254514}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;margin-bottom:10px}
+h2{margin:0;font-size:24px;line-height:1.6}
+.n{font-weight:800;font-size:24px;color:var(--teal)}
+#names{display:block;width:100%;height:300px;resize:vertical;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);line-height:2;unicode-bidi:plaintext;text-align:right}
+#names::placeholder{color:var(--soft);opacity:1}
+#names.over{border-color:var(--act);border-style:dashed}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.up{position:relative;flex:1 1 180px;display:grid;place-items:center;padding:6px 18px;background:var(--act);color:light-dark(#fff,#040f1f);font-weight:600}
+.up input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:16px}
+.plain{padding:6px 16px;border:1px solid var(--line);background:none;color:var(--ink)}
+.plain:hover:enabled{border-color:var(--act)}
+.plain:disabled{opacity:.5;cursor:default}
+.note{margin:10px 0 0;font-size:14px;color:var(--soft)}
+#msg,#gmsg,#tmsg{color:var(--ink);font-weight:600}
+.f{display:block;margin:12px 0 4px;font-weight:600}
+.in{display:block;width:100%;min-height:46px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);font:inherit}
+textarea.in{height:104px;resize:vertical}
+#gn,#gi{unicode-bidi:plaintext;text-align:right}
+.in::placeholder{color:var(--soft);opacity:1}
+.in:disabled{opacity:.6}
+#thumb{display:block;max-width:100%;max-height:180px;margin:0 auto 12px;border-radius:12px;background:#fff}
+#wins .name{text-align:right}
+#wins small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+#wins{list-style:none;margin:0;padding:0}
+#wins li{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:19px;font-weight:600}
+#wins b{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#ffc857;color:#0b2545;font:700 16px/1 system-ui,sans-serif}
+</style>
+<main>
+  <div class="col">
+  <section>
+    <div class="head"><h2><label for="names">ނަންތައް</label></h2><span class="n" id="count">0</span></div>
+    <textarea id="names" spellcheck="false" placeholder="ކޮންމެ ރޮނގެއްގައި އެއް ނަން ލިޔުއްވާ"></textarea>
+    <div class="row">
+      <label class="up">ލިސްޓު އަޕްލޯޑްކުރޭ<input type="file" id="file" accept=".txt,.csv,.tsv,.xlsx,.xls"></label>
+      <button class="plain" id="clear" disabled>ފޮހެލާ</button>
+    </div>
+    <p class="note" id="msg" role="status" hidden></p>
+    <p class="note">ފައިލް: <bdi dir="ltr">Excel, CSV, TXT</bdi></p>
+  </section>
+  <section>
+    <div class="head"><h2>ނަސީބުވެރިޔާ ހޮވާ ވަގުތު</h2></div>
+    <label class="f" for="dur" style="margin-top:0">ނަން ހޮވަން ނަގާ ވަގުތު</label>
+    <select class="in" id="dur">
+      <option value="5">5 ސިކުންތު</option><option value="10">10 ސިކުންތު</option><option value="15">15 ސިކުންތު</option><option value="30">30 ސިކުންތު</option><option value="60">1 މިނެޓު</option>
+    </select>
+    <label class="f" for="when">ތާރީޚާއި ގަޑި ކަނޑައެޅުން</label>
+    <input class="in" id="when" type="datetime-local" dir="ltr">
+    <div class="row">
+      <button class="plain" id="set">ގަޑި ޖައްސާ</button>
+      <button class="plain" id="unset" hidden>ގަޑި ކެންސަލްކުރޭ</button>
+    </div>
+    <p class="note" id="tmsg" role="status" hidden></p>
+    <p class="note">ގަޑި ޖެހުމުން އަމިއްލައަށް ނަސީބުވެރިޔާ ހޮވޭނެ. އެވަގުތަކާ ހަމައަށް މި ޞަފްޙާ ހުޅުވިފައި ބަހައްޓަންވާނެ.</p>
+  </section>
+  </div>
+  <div class="col">
+  <section>
+    <div class="head"><h2>އިނާމު</h2></div>
+    <img id="thumb" alt="އިނާމުގެ ފޮޓޯ" hidden>
+    <div class="row" style="margin-top:0">
+      <label class="up">އިނާމުގެ ފޮޓޯ އަޕްލޯޑްކުރޭ<input type="file" id="gfile" accept="image/*"></label>
+      <button class="plain" id="gdel" hidden>އިނާމު ފޮހެލާ</button>
+    </div>
+    <p class="note" id="gmsg" role="status" hidden></p>
+    <label class="f" for="gn">އިނާމުގެ ނަން</label>
+    <input class="in" id="gn" maxlength="120" autocomplete="off">
+    <label class="f" for="gi">ތަފްސީލު</label>
+    <textarea class="in" id="gi" maxlength="600"></textarea>
+  </section>
+  <section>
+    <div class="head"><h2>ނަސީބުވެރިން</h2><span class="n" id="wcount">0</span></div>
+    <ol id="wins"></ol>
+    <p class="note" id="none" style="font-size:16px">އަދި ނަސީބުވެރިއެއް ނުހޮވޭ</p>
+    <div class="row" id="wbtns" hidden>
+      <button class="plain" id="copy">ކޮޕީކުރޭ</button>
+      <button class="plain" id="reset">އަލުން ފަށާ</button>
+    </div>
+    <p class="note">ހޮވިފައިވާ ނަމެއް އަލުން ނުހޮވޭނެ</p>
+  </section>
+  </div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='naseebuveriyaa';
+const IDLE=$('show').textContent,DRAW=$('draw').textContent;
+let wins=[],busy=false,undo=null,gift={},sched=0;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');$('names').value=s.names||'';// Older saves kept winners as plain names; now each is {n: name, g: prize}.
+  wins=(Array.isArray(s.wins)?s.wins:[]).map(w=>typeof w==='string'?{n:w,g:''}:w);
+  if(s.dur)$('dur').value=s.dur;$('when').value=s.when||'';sched=s.sched||0}catch{}
+try{gift=JSON.parse(localStorage.getItem(KEY+'-gift')||'{}')||{}}catch{}
+$('gn').value=gift.name||'';$('gi').value=gift.info||'';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({names:$('names').value,wins,dur:$('dur').value,when:$('when').value,sched}))}catch{}};
+const clean=s=>String(s??'').replace(/^\uFEFF/,'').trim().replace(/^\d+[.)]\s+/,'').trim();
+const all=()=>$('names').value.split(/\r?\n/).map(clean).filter(Boolean);
+// Each line is one entry; every win uses up one matching entry.
+const pool=()=>{const p=all();for(const w of wins){const i=p.indexOf(w.n);if(i>=0)p.splice(i,1)}return p};
+const rand=n=>{const lim=Math.floor(2**32/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
+const say=(t,id='msg')=>{$(id).textContent=t;$(id).hidden=!t};
+const show=(t,idle)=>{const e=$('show');e.textContent=t;e.className='name'+(idle?' idle':t.length>18?' long':'')};
+function render(){
+  const left=pool().length;
+  $('count').textContent=left;
+  $('draw').disabled=busy||!left||sched>0;
+  for(const i of['names','file','reset','dur','set','gfile','gdel','gn','gi'])$(i).disabled=busy;
+  $('clear').disabled=busy||(!undo&&!$('names').value);
+  $('clear').textContent=undo?'އަނބުރާ ގެންނަ':'ފޮހެލާ';
+  $('when').disabled=busy||sched>0;$('set').hidden=sched>0;$('unset').hidden=!sched;
+  $('wcount').textContent=wins.length;
+  $('none').hidden=wins.length>0;$('wbtns').hidden=!wins.length;
+  $('wins').replaceChildren(...wins.map((w,i)=>{const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');b.textContent=i+1;s.className='name';s.textContent=w.n;if(w.g){const g=document.createElement('small');g.className='name';g.textContent=w.g;s.append(g)}li.append(b,s);return li}));
+}
+function drawGift(){
+  const any=!!(gift.pic||gift.name||gift.info);
+  $('gift').hidden=!any;$('board').classList.toggle('two',any);$('gdel').hidden=!any;
+  for(const i of['gpic','thumb']){$(i).hidden=!gift.pic;if(gift.pic)$(i).src=gift.pic;else $(i).removeAttribute('src')}
+  $('gname').textContent=gift.name||'';$('ginfo').textContent=gift.info||'';
+}
+const keepGift=()=>{try{localStorage.setItem(KEY+'-gift',JSON.stringify(gift));return true}catch{return false}};
+function cheer(t){$('cheer').textContent=t;$('cheer').hidden=!t}
+function clock(){
+  const s=Math.max(0,Math.ceil((sched-Date.now())/1000)),z=n=>String(n).padStart(2,'0'),d=Math.floor(s/86400);
+  $('ticket').classList.remove('won');
+  cheer('ނަސީބުވެރިޔާ ހޮވަން ބާކީ'+(d?' '+d+' ދުވަހާއި':''));
+  const e=$('show');e.textContent=z(Math.floor(s/3600)%24)+':'+z(Math.floor(s/60)%60)+':'+z(s%60);e.className='clock';
+}
+function tick(){
+  if(!sched||busy)return;
+  if(Date.now()<sched)return clock();
+  const late=Date.now()-sched>60000;
+  sched=0;$('when').value='';save();
+  if(late||!pool().length){render();idle();say(late?'ކަނޑައެޅި ގަޑި ފާއިތުވެއްޖެ. އާ ގަޑިއެއް ޖައްސަވާ':'ނަމެއް ނެތުމުން ނަސީބުވެރިއެއް ނުހޮވުނު','tmsg');return}
+  say('','tmsg');draw();
+}
+function idle(){if(sched)return clock();$('ticket').classList.remove('won');cheer('');const n=pool().length;show(n?DRAW:IDLE,true)}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  for(let i=0;i<70;i++){const s=document.createElement('i');s.className='bit';
+    s.style.cssText=`left:${Math.random()*100}%;background:${['#ffc857','#fff','#ff7a59','#5fd4d6'][i%4]};animation-duration:${1.8+Math.random()*1.8}s;animation-delay:${Math.random()*.5}s`;
+    s.onanimationend=()=>s.remove();$('stage').append(s)}
+}
+function draw(){
+  const p=pool();if(busy||!p.length)return;
+  const winner=p[rand(p.length)];
+  busy=true;undo=null;say('');render();
+  $('ticket').classList.remove('won');cheer('');
+  $('stage').scrollIntoView({block:'start'});
+  const end=()=>{busy=false;wins.push({n:winner,g:gift.name||''});save();show(winner);cheer('މަރުޙަބާ!');$('ticket').classList.add('won');$('live').textContent='ނަސީބުވެރިޔާ: '+winner;render();confetti()};
+  // Names roll for the chosen number of seconds and slow down near the end.
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,T=$('dur').value*1000,t0=Date.now();
+  document.querySelector('.boat').style.transitionDuration=T/1000+'s';$('stage').classList.toggle('far');
+  let d=calm?800:55;
+  const roll=()=>{
+    const left=T-(Date.now()-t0);if(left<=0)return end();
+    show(p[Math.floor(Math.random()*p.length)]);
+    if(left<3000&&!calm)d=Math.min(d*1.17,480);
+    setTimeout(roll,Math.min(d,left));
+  };
+  roll();
+}
+$('draw').onclick=draw;
+$('names').oninput=()=>{undo=null;say('');save();render();if(!busy)idle()};
+$('clear').onclick=()=>{
+  if(undo!==null){$('names').value=undo;undo=null}else{undo=$('names').value;$('names').value=''}
+  say('');save();render();idle();
+};
+$('reset').onclick=()=>{wins=[];save();render();idle()};
+$('copy').onclick=async()=>{
+  const b=$('copy');
+  try{await navigator.clipboard.writeText(wins.map((w,i)=>`${i+1}. ${w.n}${w.g?' - '+w.g:''}`).join('\n'));b.textContent='ކޮޕީކުރެވިއްޖެ'}
+  catch{b.textContent='ކޮޕީއެއް ނުކުރެވުނު'}
+  setTimeout(()=>b.textContent='ކޮޕީކުރޭ',1800);
+};
+function parseCsv(t){
+  const first=t.split(/\r?\n/,1)[0],sep=['\t',';',','].find(c=>first.includes(c))||',';
+  const rows=[[]];let c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"'&&!c)q=true;
+    else if(ch===sep){rows.at(-1).push(c);c=''}
+    else if(ch==='\n'){rows.at(-1).push(c);c='';rows.push([])}
+    else if(ch!=='\r')c+=ch}
+  rows.at(-1).push(c);return rows;
+}
+// Use the column headed "name"; otherwise the column with the most text.
+function pick(rows){
+  rows=rows.map(r=>Array.from(r,clean)).filter(r=>r.some(Boolean));
+  if(!rows.length)return[];
+  const isHead=s=>/^(full |participant )?names?$|^ނަން(ތައް)?$/i.test(s||'');
+  let col=rows[0].findIndex(isHead);
+  if(col>=0)rows=rows.slice(1);
+  else{let best=-1;col=0;const w=Math.min(50,Math.max(...rows.map(r=>r.length)));
+    for(let i=0;i<w;i++){const n=rows.filter(r=>/\p{L}/u.test(r[i]||'')).length;if(n>best){best=n;col=i}}
+    if(!best)col=rows[0].findIndex(Boolean)}
+  return rows.map(r=>r[col]).filter(Boolean);
+}
+const lib=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+async function load(f){
+  if(!f||busy)return;
+  say('ލިސްޓު ކިޔަނީ...');
+  try{
+    const buf=await f.arrayBuffer(),b=new Uint8Array(buf);let list;
+    if(/\.xlsx?$/i.test(f.name)){
+      await lib();const wb=XLSX.read(b,{type:'array'});
+      list=pick(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}));
+    }else{
+      const enc=b[0]===255&&b[1]===254?'utf-16le':b[0]===254&&b[1]===255?'utf-16be':'utf-8',t=new TextDecoder(enc).decode(buf);
+      list=/\.(csv|tsv)$/i.test(f.name)?pick(parseCsv(t)):t.split(/\r?\n/).map(clean).filter(Boolean);
+    }
+    list=list.map(s=>s.replace(/\s+/g,' '));
+    if(!list.length){say('މި ފައިލަކުން ނަމެއް ނުފެނުނު');return}
+    undo=null;const cur=$('names').value.trimEnd();
+    $('names').value=(cur?cur+'\n':'')+list.join('\n');
+    save();render();idle();say(list.length+' ނަން އިތުރުކުރެވިއްޖެ');
+  }catch{say('މި ފައިލެއް ނުހުޅުވުނު')}
+}
+$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+$('names').ondragover=e=>{e.preventDefault();$('names').classList.add('over')};
+$('names').ondragleave=()=>$('names').classList.remove('over');
+$('names').ondrop=e=>{$('names').classList.remove('over');if(e.dataTransfer.files.length){e.preventDefault();load(e.dataTransfer.files[0])}};
+$('dur').onchange=save;
+$('when').oninput=()=>{say('','tmsg');save()};
+$('set').onclick=()=>{
+  const t=new Date($('when').value).getTime();
+  if(!(t>Date.now()))return say('ކުރިއަށް އޮތް ގަޑިއެއް ޚިޔާރުކުރައްވާ','tmsg');
+  if(!pool().length)return say('ފުރަތަމަ ނަންތައް އިތުރުކުރައްވާ','tmsg');
+  sched=t;say('','tmsg');save();render();clock();
+};
+$('unset').onclick=()=>{sched=0;save();render();idle()};
+$('gn').oninput=$('gi').oninput=()=>{gift.name=$('gn').value.trim();gift.info=$('gi').value.trim();keepGift();drawGift()};
+$('gdel').onclick=()=>{gift={};$('gn').value=$('gi').value='';say('','gmsg');keepGift();drawGift()};
+$('gfile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const url=URL.createObjectURL(f);
+  try{
+    // Shrink the photo so it loads fast and fits in the browser's storage.
+    const im=new Image();im.src=url;await im.decode();
+    const k=Math.min(1,1200/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    gift.pic=c.toDataURL('image/jpeg',.85);drawGift();
+    say(keepGift()?'':'ފޮޓޯ ދައްކާނެ، އެކަމަކު ސޭވެއް ނުކުރެވުނު','gmsg');
+  }catch{say('މި ފޮޓޯއެއް ނުހުޅުވުނު. JPG ނުވަތަ PNG ފޮޓޯއެއް އަޕްލޯޑްކުރައްވާ','gmsg')}
+  URL.revokeObjectURL(url);
+};
+drawGift();tick();render();if(!busy)idle();setInterval(tick,250);
+}
+</script>
+</body>
+</html>
