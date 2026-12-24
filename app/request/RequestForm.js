@@ -46,12 +46,16 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
   const router = useRouter();
   const today = todayMV();
   const validIsland = initial.island && islands.some((i) => String(i.id) === initial.island);
-  const homeIsland = islands.find((i) => i.name.toLowerCase() === HOME_ORIGIN.toLowerCase());
 
   const [origin, setOrigin] = useState(origins.includes(initial.origin) ? initial.origin : HOME_ORIGIN);
   const [island, setIsland] = useState(validIsland ? initial.island : initial.other ? 'other' : '');
-  const fromHome = origin === HOME_ORIGIN;
-  const destIsland = fromHome ? island : homeIsland ? String(homeIsland.id) : '';
+  const destIsland = island;
+  function pickOrigin(o) {
+    setOrigin(o);
+    // The destination can't be the same island as the pick-up point
+    const current = islands.find((i) => String(i.id) === island);
+    if (current && current.name.toLowerCase() === o.toLowerCase()) setIsland('');
+  }
   const [other, setOther] = useState(initial.other || '');
   const [date, setDate] = useState(initial.date && initial.date >= today ? initial.date : '');
   const [time, setTime] = useState('any');
@@ -68,7 +72,7 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
     e.preventDefault();
     setError('');
     if (!destIsland) return setError('Please choose a destination.');
-    if (fromHome && island === 'other' && !other.trim()) return setError('Please type the island name.');
+    if (island === 'other' && !other.trim()) return setError('Please type the island name.');
     if (!date || date < today) return setError('Please choose a travel date from today onwards.');
     if (tripType === 'return' && (!returnDate || returnDate < date))
       return setError('Return date must be on or after the travel date.');
@@ -104,13 +108,13 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="label" htmlFor="origin">From</label>
+          <label className="label" htmlFor="origin">Pick-up point</label>
           <div className="grid grid-cols-2 gap-2" id="origin">
             {origins.map((o) => (
               <button
                 type="button"
                 key={o}
-                onClick={() => setOrigin(o)}
+                onClick={() => pickOrigin(o)}
                 className={
                   'rounded-xl border px-3 py-3 text-sm font-semibold transition ' +
                   (origin === o
@@ -125,15 +129,8 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
         </div>
         <div>
           <label className="label" htmlFor="island">To</label>
-          {fromHome ? (
-            <IslandPicker islands={islands} value={island} onChange={setIsland} exclude={[HOME_ORIGIN]} />
-          ) : (
-            <>
-              <input className="input bg-slate-100 dark:bg-navy-800" value={HOME_ORIGIN} disabled />
-              <p className="muted mt-1.5 text-xs">Trips from {origin} go to {HOME_ORIGIN} only.</p>
-            </>
-          )}
-          {fromHome && island === 'other' && (
+          <IslandPicker islands={islands} value={island} onChange={setIsland} exclude={[origin]} />
+          {island === 'other' && (
             <input
               className="input mt-2"
               placeholder="Type the island name"
