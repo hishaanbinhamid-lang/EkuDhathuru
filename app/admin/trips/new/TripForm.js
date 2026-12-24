@@ -11,7 +11,6 @@ export default function TripForm({ requests: allRequests, settings, islands, ini
   const origins = settings?.origins?.length ? settings.origins : DEFAULT_ORIGINS;
   const [origin, setOrigin] = useState(origins.includes(initial.origin) ? initial.origin : HOME_ORIGIN);
   const requests = useMemo(() => allRequests.filter((r) => (r.origin || HOME_ORIGIN) === origin), [allRequests, origin]);
-  const homeIsland = islands.find((i) => i.name.toLowerCase() === HOME_ORIGIN.toLowerCase());
   const initialIsland = initial.island && islands.some((i) => String(i.id) === initial.island) ? initial.island : initial.dest ? 'other' : '';
 
   const [island, setIsland] = useState(initialIsland);
@@ -45,7 +44,8 @@ export default function TripForm({ requests: allRequests, settings, islands, ini
     setOrigin(o);
     setSelected([]);
     setMeeting(o + ' jetty');
-    if (o !== HOME_ORIGIN && homeIsland) setIsland(String(homeIsland.id));
+    const current = islands.find((i) => String(i.id) === island);
+    if (current && current.name.toLowerCase() === o.toLowerCase()) setIsland('');
   }
   const [hasReturn, setHasReturn] = useState(false);
   const [returnAt, setReturnAt] = useState('');
@@ -56,7 +56,7 @@ export default function TripForm({ requests: allRequests, settings, islands, ini
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const destination = origin !== HOME_ORIGIN ? HOME_ORIGIN : island === 'other' ? destOther.trim() : islands.find((i) => String(i.id) === island)?.name || '';
+  const destination = island === 'other' ? destOther.trim() : islands.find((i) => String(i.id) === island)?.name || '';
 
   const visible = useMemo(() => {
     if (showAll || !destination) return requests;
@@ -86,7 +86,7 @@ export default function TripForm({ requests: allRequests, settings, islands, ini
     setLoading(true);
     const { data, error } = await createClient().rpc('create_trip', {
       p_origin: origin,
-      p_island_id: origin !== HOME_ORIGIN ? (homeIsland ? homeIsland.id : null) : island === 'other' ? null : Number(island),
+      p_island_id: island === 'other' ? null : Number(island),
       p_destination: destination,
       p_vessel_id: vesselId || null,
       p_vessel_name: vessel.trim(),
@@ -129,15 +129,9 @@ export default function TripForm({ requests: allRequests, settings, islands, ini
           </div>
           <div>
             <label className="label">Destination</label>
-            {origin === HOME_ORIGIN ? (
-              <>
-                <IslandPicker islands={islands} value={island} onChange={setIsland} exclude={[HOME_ORIGIN]} />
-                {island === 'other' && (
-                  <input className="input mt-2" placeholder="Island name" value={destOther} onChange={(e) => setDestOther(e.target.value)} />
-                )}
-              </>
-            ) : (
-              <input className="input bg-slate-100 dark:bg-navy-800" value={HOME_ORIGIN} disabled />
+            <IslandPicker islands={islands} value={island} onChange={setIsland} exclude={[origin]} />
+            {island === 'other' && (
+              <input className="input mt-2" placeholder="Island name" value={destOther} onChange={(e) => setDestOther(e.target.value)} />
             )}
           </div>
           <div className="flex items-center justify-between">
