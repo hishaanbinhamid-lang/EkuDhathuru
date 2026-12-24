@@ -6,7 +6,7 @@ import SponsorBanner from '@/components/SponsorBanner';
 import { formatDate, formatDateTime, formatMVR } from '@/lib/utils';
 
 const STEPS = [
-  { n: 1, title: 'Request a seat', text: 'Tell us where you are going (from Nellaidhoo or Kulhudhuffushi) and on which day.' },
+  { n: 1, title: 'Request a seat', text: 'Tell us where you are going (from Nellaidhoo, Naivaadhoo, Kurinbi or Kulhudhuffushi) and on which day.' },
   { n: 2, title: 'We arrange the trip', text: 'When enough people want to travel, we book a local vessel.' },
   { n: 3, title: 'Pay by BML transfer', text: 'See the trip details and your share of the cost, then upload the slip.' },
   { n: 4, title: 'Seat confirmed', text: 'Once the slip is checked, your seat is confirmed. Travel together!' },

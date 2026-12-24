@@ -11,7 +11,7 @@ export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: 'Eku Dhathuru — Travel together from Nellaidhoo',
   description:
-    'Request a seat, travel together. Shared vessel trips from Hdh. Nellaidhoo to Kulhudhuffushi and nearby islands.',
+    'Request a seat, travel together. Shared vessel trips from Nellaidhoo, Naivaadhoo, Kurinbi and Kulhudhuffushi to nearby islands.',
   openGraph: {
     title: 'Eku Dhathuru — Going island-hopping? Go together.',
     description: 'Pick your island, join a group from Nellaidhoo and share the boat. More travellers, lower fare.',
