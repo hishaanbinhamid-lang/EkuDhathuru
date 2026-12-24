@@ -10,7 +10,7 @@ export default async function HowItWorksPage() {
   const faqs = [
     {
       q: 'Where do trips start from?',
-      a: 'From Hdh. Nellaidhoo you can go to Kulhudhuffushi or any island in Haa Alifu, Haa Dhaalu or Shaviyani (choose "Other" if your island is not listed). From Kulhudhuffushi, trips go back to Nellaidhoo.',
+      a: 'You can be picked up from Nellaidhoo, Naivaadhoo, Kurinbi or Kulhudhuffushi, and go to any island in Haa Alifu, Haa Dhaalu or Shaviyani (choose "Other" if your island is not listed).',
     },
     {
       q: 'How is the price decided?',
