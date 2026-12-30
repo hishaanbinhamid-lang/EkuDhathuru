@@ -112,6 +112,18 @@ export default async function RequestDetailPage({ params, searchParams }) {
           )}
         </div>
 
+        {r.kind === 'fishing' && (
+          <div className="rounded-2xl border border-cyan-200 bg-cyan-50 p-4 text-sm dark:border-cyan-500/30 dark:bg-cyan-500/10">
+            <p className="font-bold text-navy-800 dark:text-white">Group fishing trip</p>
+            <ul className="mt-2 space-y-1 text-slate-700 dark:text-slate-200">
+              <li>✓ Fishing gear provided</li>
+              <li>✓ Catch shared equally by the group</li>
+              <li>✓ Weather cancellations get a full refund</li>
+              <li>✓ Children under 2 years cannot join</li>
+            </ul>
+          </div>
+        )}
+
         {t && (
           <div className="card">
             <div className="mb-2 flex items-center justify-between gap-3">
