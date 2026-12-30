@@ -16,6 +16,10 @@ export default async function HowItWorksPage() {
       q: 'How is the price decided?',
       a: 'We hire a local vessel and the cost is shared equally between everyone on the trip. The price per seat is shown when the trip is arranged, and it will not go up after that.',
     },
+    {
+      q: 'Can I book a fishing trip?',
+      a: 'Yes. On Request a seat, choose "Fishing trip", pick your pick-up point and day, and tell us how many people are in your group. We arrange a boat when a group forms. Fishing gear is provided, the boat cost is split equally, and the catch is shared equally by the group. Children under 2 cannot join. If the weather cancels the trip, you get a full refund.',
+    },
     { q: 'Do children pay?', a: 'Infants under 1 year travel free. Everyone aged 1 year and over pays the normal seat price.' },
     {
       q: 'How do I pay?',
