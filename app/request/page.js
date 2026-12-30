@@ -35,13 +35,14 @@ export default async function RequestPage({ searchParams }) {
     island: typeof searchParams?.island === 'string' ? searchParams.island : '',
     other: typeof searchParams?.other === 'string' ? searchParams.other : '',
     date: typeof searchParams?.date === 'string' ? searchParams.date : '',
+    kind: searchParams?.kind === 'fishing' ? 'fishing' : '',
   };
 
   return (
     <div className="container-page py-10">
       <div className="mx-auto max-w-2xl">
         <h1 className="text-2xl sm:text-3xl">Request a seat</h1>
-        <p className="muted mt-1">We'll arrange a vessel when enough people want to travel on the same day.</p>
+        <p className="muted mt-1">Travel to an island or join a group fishing trip. We arrange the boat when enough people join.</p>
         <RequestForm islands={islands || []} userId={user.id} initial={initial} origins={settings?.origins || undefined} />
       </div>
     </div>

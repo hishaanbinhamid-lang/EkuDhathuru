@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import IslandPicker from '@/components/IslandPicker';
-import { TIME_LABELS, todayMV, errorMessage, HOME_ORIGIN, DEFAULT_ORIGINS } from '@/lib/utils';
+import { TIME_LABELS, todayMV, errorMessage, HOME_ORIGIN, DEFAULT_ORIGINS, FISHING_LABEL } from '@/lib/utils';
 
 function TimeSelect({ id, value, onChange }) {
   return (
@@ -47,8 +47,11 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
   const today = todayMV();
   const validIsland = initial.island && islands.some((i) => String(i.id) === initial.island);
 
+  const startFishing = initial.kind === 'fishing' || (initial.other || '').toLowerCase() === FISHING_LABEL.toLowerCase();
+  const [kind, setKind] = useState(startFishing ? 'fishing' : 'travel');
+  const fishing = kind === 'fishing';
   const [origin, setOrigin] = useState(origins.includes(initial.origin) ? initial.origin : HOME_ORIGIN);
-  const [island, setIsland] = useState(validIsland ? initial.island : initial.other ? 'other' : '');
+  const [island, setIsland] = useState(validIsland ? initial.island : initial.other && !startFishing ? 'other' : '');
   const destIsland = island;
   function pickOrigin(o) {
     setOrigin(o);
@@ -56,7 +59,7 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
     const current = islands.find((i) => String(i.id) === island);
     if (current && current.name.toLowerCase() === o.toLowerCase()) setIsland('');
   }
-  const [other, setOther] = useState(initial.other || '');
+  const [other, setOther] = useState(startFishing ? '' : initial.other || '');
   const [date, setDate] = useState(initial.date && initial.date >= today ? initial.date : '');
   const [time, setTime] = useState('any');
   const [seats, setSeats] = useState(1);
@@ -71,10 +74,10 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
   async function submit(e) {
     e.preventDefault();
     setError('');
-    if (!destIsland) return setError('Please choose a destination.');
-    if (island === 'other' && !other.trim()) return setError('Please type the island name.');
-    if (!date || date < today) return setError('Please choose a travel date from today onwards.');
-    if (tripType === 'return' && (!returnDate || returnDate < date))
+    if (!fishing && !destIsland) return setError('Please choose a destination.');
+    if (!fishing && island === 'other' && !other.trim()) return setError('Please type the island name.');
+    if (!date || date < today) return setError('Please choose a date from today onwards.');
+    if (!fishing && tripType === 'return' && (!returnDate || returnDate < date))
       return setError('Return date must be on or after the travel date.');
 
     setLoading(true);
@@ -82,16 +85,17 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
       .from('trip_requests')
       .insert({
         user_id: userId,
+        kind,
         origin,
-        island_id: destIsland === 'other' ? null : Number(destIsland),
-        destination_other: destIsland === 'other' ? other.trim() : null,
+        island_id: fishing || destIsland === 'other' ? null : Number(destIsland),
+        destination_other: fishing ? FISHING_LABEL : destIsland === 'other' ? other.trim() : null,
         travel_date: date,
         preferred_time: time,
         seats,
-        infants,
-        trip_type: tripType,
-        return_date: tripType === 'return' ? returnDate : null,
-        return_time: tripType === 'return' ? returnTime : null,
+        infants: fishing ? 0 : infants,
+        trip_type: fishing ? 'one_way' : tripType,
+        return_date: !fishing && tripType === 'return' ? returnDate : null,
+        return_time: !fishing && tripType === 'return' ? returnTime : null,
         note: note.trim() || null,
       })
       .select('id')
@@ -105,6 +109,42 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
   return (
     <form onSubmit={submit} className="card mt-6 space-y-6 p-6 sm:p-8">
       {error && <div className="alert-error">{error}</div>}
+
+      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5 dark:bg-navy-950" role="group" aria-label="What would you like to book?">
+        {[
+          ['travel', 'Travel to an island'],
+          ['fishing', 'Fishing trip'],
+        ].map(([k, label]) => (
+          <button
+            type="button"
+            key={k}
+            aria-pressed={kind === k}
+            onClick={() => setKind(k)}
+            className={
+              'rounded-xl px-3 py-3 text-sm font-semibold transition ' +
+              (kind === k
+                ? 'bg-navy-800 text-white shadow dark:bg-sea-500 dark:text-navy-950'
+                : 'text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-navy-800')
+            }
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {fishing && (
+        <div className="rounded-2xl border border-cyan-200 bg-cyan-50 p-4 text-sm dark:border-cyan-500/30 dark:bg-cyan-500/10">
+          <p className="font-bold text-navy-800 dark:text-white">Group fishing trip</p>
+          <p className="mt-1 text-cyan-900 dark:text-cyan-100">No destination needed. Choose your pick-up point and day, and we arrange the boat when a group forms.</p>
+          <ul className="mt-2 space-y-1 text-slate-700 dark:text-slate-200">
+            <li>✓ Fishing gear provided</li>
+            <li>✓ Boat cost split equally</li>
+            <li>✓ Catch shared equally by the group</li>
+            <li>✓ Weather cancellations get a full refund</li>
+            <li>✓ Children under 2 years cannot join</li>
+          </ul>
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -127,6 +167,7 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
             ))}
           </div>
         </div>
+        {!fishing && (
         <div>
           <label className="label" htmlFor="island">To</label>
           <IslandPicker islands={islands} value={island} onChange={setIsland} exclude={[origin]} />
@@ -140,8 +181,10 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
             />
           )}
         </div>
+        )}
       </div>
 
+      {!fishing && (
       <div>
         <label className="label">Trip type</label>
         <div className="grid grid-cols-2 gap-2">
@@ -165,10 +208,11 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
           ))}
         </div>
       </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="label" htmlFor="date">Travel date</label>
+          <label className="label" htmlFor="date">{fishing ? 'Fishing date' : 'Travel date'}</label>
           <input id="date" type="date" className="input" min={today} value={date} onChange={(e) => setDate(e.target.value)} required />
         </div>
       </div>
@@ -177,7 +221,7 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
         <TimeSelect id="time" value={time} onChange={setTime} />
       </div>
 
-      {tripType === 'return' && (
+      {!fishing && tripType === 'return' && (
         <div className="space-y-4 rounded-2xl bg-slate-50 p-4 dark:bg-navy-950">
           <div className="sm:w-1/2">
             <label className="label" htmlFor="rdate">Return date</label>
@@ -200,15 +244,17 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
 
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
-          <label className="label">Seats</label>
+          <label className="label">{fishing ? 'People in your group' : 'Seats'}</label>
           <Counter value={seats} onChange={setSeats} min={1} max={10} />
-          <p className="muted mt-1.5 text-xs">Everyone aged 1 year and over needs a seat.</p>
+          <p className="muted mt-1.5 text-xs">{fishing ? 'Everyone pays the same share. No children under 2.' : 'Everyone aged 1 year and over needs a seat.'}</p>
         </div>
+        {!fishing && (
         <div>
           <label className="label">Infants under 1 year</label>
           <Counter value={infants} onChange={setInfants} min={0} max={5} />
           <p className="muted mt-1.5 text-xs">Free — no seat charged.</p>
         </div>
+        )}
       </div>
 
       <div>
@@ -217,7 +263,7 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
           id="note"
           rows={3}
           className="input"
-          placeholder="e.g. carrying a large bag, need to reach the hospital by 10am"
+          placeholder={fishing ? 'e.g. first time fishing, bringing my own rod' : 'e.g. carrying a large bag, need to reach the hospital by 10am'}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           maxLength={300}
@@ -227,7 +273,7 @@ export default function RequestForm({ islands, userId, initial, origins = DEFAUL
       <NoCancelNotice />
 
       <button className="btn-primary w-full py-3 text-base" disabled={loading}>
-        {loading ? 'Sending…' : 'Send request'}
+        {loading ? 'Sending…' : fishing ? 'Request fishing trip' : 'Send request'}
       </button>
     </form>
   );
